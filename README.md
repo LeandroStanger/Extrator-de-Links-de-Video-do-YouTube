@@ -125,8 +125,7 @@ instaladores disponíveis por 30 dias.
 Para compilar todas as variantes de instaladores pelo GitHub Actions, selecione
 **Build desktop installers** na aba **Actions** e clique em **Run workflow**.
 Cada alvo gera um artefato separado para Linux, Windows, macOS ou Flatpak, nas
-arquiteturas suportadas. O campo **target** seleciona uma plataforma específica
-ou `all` para compilar todas.
+arquiteturas suportadas.
 
 Para executar os testes das funções de idioma, títulos e validação:
 
