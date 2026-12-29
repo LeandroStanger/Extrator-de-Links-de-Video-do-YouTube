@@ -94,7 +94,7 @@ jobs:
           sudo apt-get install --yes libarchive-tools
 
       - name: Install QEMU for Linux ARM64 validation
-        if: matrix.target == 'linux' && matrix.architecture == 'arm64'
+        if: (matrix.target == 'linux' || matrix.target == 'flatpak') && matrix.architecture == 'arm64'
         run: |
           sudo apt-get update
           sudo apt-get install --yes qemu-user-static

@@ -171,7 +171,17 @@ build_php_from_source() {
     printf 'A compilação não gerou o PHP esperado: %s\n' "$php_binary" >&2
     exit 1
   fi
-  if ! "$php_binary" -v | grep -q "PHP ${php_version} "; then
+  local php_version_output
+  if [[ "$target_os" == linux && "$target_arch" == arm64 ]]; then
+    if ! command -v qemu-aarch64-static >/dev/null 2>&1; then
+      printf 'A validação do PHP ARM64 requer qemu-aarch64-static.\n' >&2
+      exit 1
+    fi
+    php_version_output="$(qemu-aarch64-static "$php_binary" -v)"
+  else
+    php_version_output="$("$php_binary" -v)"
+  fi
+  if ! grep -q "PHP ${php_version} " <<< "$php_version_output"; then
     printf 'A versão do PHP compilada não corresponde a %s.\n' "$php_version" >&2
     exit 1
   fi
