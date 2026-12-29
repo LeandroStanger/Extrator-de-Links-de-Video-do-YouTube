@@ -1,0 +1,85 @@
+{
+  "name": "extrator-de-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extrator de Links de Vídeo do YouTube",
+  "homepage": "https://github.com/LeandroStanger/UniversidadeLivre",
+  "author": "Leandro Stanger",
+  "license": "GPL-3.0-only",
+  "main": "desktop/main.cjs",
+  "desktopName": "extrator-de-videos",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "node scripts/build-desktop.mjs linux",
+    "dist:windows": "node scripts/build-desktop.mjs windows",
+    "dist:flatpak": "node scripts/build-desktop.mjs flatpak",
+    "dist:mac": "node scripts/build-desktop.mjs mac"
+  },
+  "devDependencies": {
+    "electron": "44.11.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.leandrostanger.extratorvideos",
+    "electronVersion": "44.11.2",
+    "productName": "Extrator de Links de Vídeo do YouTube",
+    "executableName": "extrator-de-videos",
+    "artifactName": "extrator-de-links-de-video-do-youtube-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "npmRebuild": false,
+    "asar": false,
+    "files": [
+      "desktop/**/*",
+      "public/**/*",
+      "server.php",
+      "LICENSE",
+      "LICENSE.*.txt",
+      "extrator-de-videos.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/runtime/current",
+        "to": "runtimes",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "linux": {
+      "icon": "extrator-de-videos.png",
+      "syncDesktopName": true,
+      "maintainer": "Leandro Stanger",
+      "category": "AudioVideo",
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "pacman"
+      ]
+    },
+    "win": {
+      "icon": "extrator-de-videos.png",
+      "target": [
+        "nsis"
+      ],
+      "legalTrademarks": "Extrator de Links de Vídeo do YouTube"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "include": "scripts/windows-installer.nsh"
+    },
+    "mac": {
+      "icon": "extrator-de-videos.png",
+      "category": "public.app-category.video",
+      "artifactName": "extrator-de-links-de-video-do-youtube-${version}-macOS-${arch}.${ext}",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  }
+}

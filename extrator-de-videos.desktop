@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Extrator de Links de Vídeo do YouTube
+Name[pt]=Extrator de Links de Vídeo do YouTube
+Name[pt_BR]=Extrator de Links de Vídeo do YouTube
+Name[en]=YouTube Video Link Extractor
+Name[es]=Extractor de enlaces de video de YouTube
+Comment=Busque e copie links de vídeos de canais e playlists do YouTube
+Comment[pt_BR]=Busque e copie links de vídeos de canais e playlists do YouTube
+Comment[en]=Find and copy video links from YouTube channels and playlists
+Comment[es]=Busca y copia enlaces de videos de canales y listas de reproducción de YouTube
+Exec=extrator-de-videos
+Icon=io.github.leandrostanger.extratorvideos
+Terminal=false
+Categories=AudioVideo;Network;
+Keywords=YouTube;vídeos;playlist;
