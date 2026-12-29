@@ -116,6 +116,12 @@ assinatura digital e instala a versão necessária ao PHP; é preciso ter conex�
 o PHP oficial x64 e depende da camada de emulação x64 do Windows ARM; o
 `yt-dlp` e o próprio aplicativo Electron são ARM64.
 
+Para gerar os instaladores macOS ARM64 pelo GitHub Actions, abra a aba
+**Actions**, selecione **Build macOS ARM64** e clique em **Run workflow**.
+Após a execução, baixe o artefato `extrator-de-videos-macos-arm64`, que inclui
+os arquivos DMG e ZIP. O fluxo usa um runner Apple Silicon e mantém os
+instaladores disponíveis por 30 dias.
+
 Para executar os testes das funções de idioma, títulos e validação:
 
 ```sh
