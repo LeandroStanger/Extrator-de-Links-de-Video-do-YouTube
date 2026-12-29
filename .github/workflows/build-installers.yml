@@ -1,0 +1,128 @@
+name: Build desktop installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - label: Linux x64
+            target: linux
+            architecture: x64
+            runner: ubuntu-24.04
+            artifact_name: linux-x64
+            artifact_path: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/*.rpm
+              dist/*.pacman
+          - label: Linux ARM64
+            target: linux
+            architecture: arm64
+            runner: ubuntu-24.04
+            artifact_name: linux-arm64
+            artifact_path: |
+              dist/*.AppImage
+              dist/*.deb
+              dist/*.rpm
+              dist/*.pacman
+          - label: Windows x64
+            target: windows
+            architecture: x64
+            runner: windows-2025
+            artifact_name: windows-x64
+            artifact_path: dist/*.exe
+          - label: Windows ARM64
+            target: windows
+            architecture: arm64
+            runner: windows-2025
+            artifact_name: windows-arm64
+            artifact_path: dist/*.exe
+          - label: macOS Intel
+            target: mac
+            architecture: x64
+            runner: macos-15-intel
+            artifact_name: macos-x64
+            artifact_path: |
+              dist/*-macOS-x64.dmg
+              dist/*-macOS-x64.zip
+          - label: macOS ARM64
+            target: mac
+            architecture: arm64
+            runner: macos-15
+            artifact_name: macos-arm64
+            artifact_path: |
+              dist/*-macOS-arm64.dmg
+              dist/*-macOS-arm64.zip
+          - label: Flatpak x64
+            target: flatpak
+            architecture: x64
+            runner: ubuntu-24.04
+            artifact_name: flatpak-x64
+            artifact_path: dist/*.flatpak
+          - label: Flatpak ARM64
+            target: flatpak
+            architecture: arm64
+            runner: ubuntu-24.04
+            artifact_name: flatpak-arm64
+            artifact_path: dist/*.flatpak
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install QEMU for Linux ARM64 validation
+        if: matrix.target == 'linux' && matrix.architecture == 'arm64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes qemu-user-static
+
+      - name: Install Flatpak tooling and runtime
+        if: matrix.target == 'flatpak'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes flatpak flatpak-builder
+          sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          if [ "${{ matrix.architecture }}" = "x64" ]; then
+            flatpak_arch=x86_64
+          else
+            flatpak_arch=aarch64
+          fi
+          sudo flatpak install --system --noninteractive --assumeyes --arch="$flatpak_arch" flathub \
+            org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
+
+      - name: Install PHP build tools
+        if: matrix.target == 'mac'
+        run: brew install autoconf
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build installers
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run dist:${{ matrix.target }} -- ${{ matrix.architecture }}
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: extrator-de-videos-${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_path }}
+          if-no-files-found: error
+          retention-days: 30

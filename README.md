@@ -122,6 +122,11 @@ Após a execução, baixe o artefato `extrator-de-videos-macos-arm64`, que inclu
 os arquivos DMG e ZIP. O fluxo usa um runner Apple Silicon e mantém os
 instaladores disponíveis por 30 dias.
 
+Para compilar todas as variantes de instaladores pelo GitHub Actions, selecione
+**Build desktop installers** na aba **Actions** e clique em **Run workflow**.
+Cada alvo gera um artefato separado para Linux, Windows, macOS ou Flatpak, nas
+arquiteturas suportadas.
+
 Para executar os testes das funções de idioma, títulos e validação:
 
 ```sh
