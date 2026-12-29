@@ -137,13 +137,15 @@ build_php_from_source() {
   tar -xJOf "$php_source_archive" "php-${php_version}/LICENSE" \
     > "$cache/licenses/php/LICENSE"
 
-  local spc_target_args=()
+  local -a spc_command
   if [[ -n "$target" ]]; then
-    spc_target_args=("SPC_TARGET=$target")
+    spc_command=(env "SPC_TARGET=$target" "$spc_directory/spc")
+  else
+    spc_command=("$spc_directory/spc")
   fi
   (
     cd "$work"
-    env "${spc_target_args[@]}" "$spc_directory/spc" build:php sockets \
+    "${spc_command[@]}" build:php sockets \
       --build-cli \
       --dl-with-php=8.5 \
       --dl-custom-url="php-src:https://www.php.net/distributions/php-${php_version}.tar.xz" \
