@@ -66,7 +66,7 @@ build_php_from_source() {
     Darwin:x86_64)
       host_arch="x86_64"
       spc_asset="spc-macos-x86_64.tar.gz"
-      spc_sha="172cc20a4d24cb6a838d353394d8d514f278bf4a337e67692f10f92c10f2bc04f"
+      spc_sha="172cc20a4d24cb6a838d353394d8d514f278bf4a337e67692f10abb2f4bc04f2"
       ;;
     Darwin:arm64)
       host_arch="aarch64"
@@ -187,8 +187,19 @@ build_windows_php() {
   local archive="$tools/php-${php_version}-windows-x64.zip"
   mkdir -p "$tools" "$cache" "$cache/licenses/php"
   download "https://windows.php.net/downloads/releases/php-${php_version}-Win32-vs17-x64.zip" "$archive"
-  mkdir -p "$cache"
-  unzip -oq "$archive" -d "$cache"
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -oq "$archive" -d "$cache"
+  elif command -v powershell.exe >/dev/null 2>&1 && command -v cygpath >/dev/null 2>&1; then
+    local archive_windows cache_windows
+    archive_windows="$(cygpath -w "$archive")"
+    cache_windows="$(cygpath -w "$cache")"
+    PHP_ARCHIVE="$archive_windows" PHP_CACHE="$cache_windows" powershell.exe \
+      -NoProfile -NonInteractive -Command \
+      '$ErrorActionPreference = "Stop"; Expand-Archive -LiteralPath $env:PHP_ARCHIVE -DestinationPath $env:PHP_CACHE -Force'
+  else
+    printf 'A extração do PHP requer unzip ou PowerShell com cygpath.\n' >&2
+    exit 1
+  fi
   if [[ ! -f "$cache/php.exe" ]]; then
     printf 'O ZIP oficial do PHP não contém php.exe.\n' >&2
     exit 1

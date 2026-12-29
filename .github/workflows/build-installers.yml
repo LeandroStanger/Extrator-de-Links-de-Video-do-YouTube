@@ -87,6 +87,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Install Linux packaging tools
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libarchive-tools
+
       - name: Install QEMU for Linux ARM64 validation
         if: matrix.target == 'linux' && matrix.architecture == 'arm64'
         run: |
