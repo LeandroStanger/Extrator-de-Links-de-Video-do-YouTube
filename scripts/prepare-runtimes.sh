@@ -143,7 +143,7 @@ build_php_from_source() {
   else
     spc_command=("$spc_directory/spc")
   fi
-  (
+  if (
     cd "$work"
     "${spc_command[@]}" build:php sockets \
       --build-cli \
@@ -153,7 +153,18 @@ build_php_from_source() {
       --dl-parallel=8 \
       --dl-retry=5 \
       --no-interaction
-  )
+  ); then
+    :
+  else
+    local build_status=$?
+    for build_log in "$work/log/spc.output.log" "$work/log/spc.shell.log"; do
+      if [[ -f "$build_log" ]]; then
+        printf 'Últimas linhas de %s:\n' "$build_log" >&2
+        tail -n 120 "$build_log" >&2
+      fi
+    done
+    exit "$build_status"
+  fi
 
   local php_binary="$work/buildroot/bin/php"
   if [[ ! -x "$php_binary" ]]; then
