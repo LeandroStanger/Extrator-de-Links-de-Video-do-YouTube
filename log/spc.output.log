@@ -1,0 +1,192 @@
+[12:50:34 DEBUG] Loading registry 'core' from file: phar:///tmp/extrator-spc-tools/spc/spc.registry.yml
+[12:50:34 DEBUG] Loading external autoload from: phar:///tmp/extrator-spc-tools/spc/vendor/autoload.php
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/attr.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/brotli.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/bzip2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/fastlz.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/freetype.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/gettext-win.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/gettext.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/glfw.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/gmp.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/gmssl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/grpc.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/icu.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/idn2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/imagemagick.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/imap.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/jbig.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/krb5.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/lcms2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/ldap.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/lerc.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libacl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libaom.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libargon2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libavif.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libcares.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libdatrie.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libde265.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libedit.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libevent.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libffi-win.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libffi.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libgearman.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libheif.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libiconv-win.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libiconv.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libjpeg.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libjxl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/liblz4.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libmaxminddb.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libmemcached.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libmpdec.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libpng.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/librabbitmq.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/librdkafka.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libsodium.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libssh2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libthai.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libtiff.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libunistring.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/liburing.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libuuid.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libuv.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libwebp.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libxml2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libxslt.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libyaml.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/libzip.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/lua51.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/mimalloc.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/mpir.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/ncurses.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/net-snmp.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/nghttp2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/nghttp3.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/ngtcp2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/onig.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/openssl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/postgresql.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/pthreads4w.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/qdbm.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/readline.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/snappy.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/sqlite.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/tidy.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/unixodbc.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/watcher.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/wineditline.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/xz.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/zlib.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/lib/zstd.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/curl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/frankenphp.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/htop.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/llvm-compiler-rt.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/msys2-build-essentials.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/musl-toolchain.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/php.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/target/re2c.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/builtin-extensions.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-amqp.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-apcu.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-ast.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-brotli.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-clickhouse.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-decimal.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-deepclone.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-dio.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-ds.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-ev.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-event.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-excimer.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-fastchart.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-fastjson.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-gearman.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-glfw.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-gmssl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-grpc.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-http.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-igbinary.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-imagick.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-imap.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-inotify.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-luasandbox.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-lz4.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-maxminddb.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-memcache.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-memcached.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-mongodb.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-msgpack.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-mysqlnd_ed25519.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-mysqlnd_parsec.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-opentelemetry.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-parallel.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-pcov.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-pdo_sqlsrv.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-phpser.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-pqcrypto.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-protobuf.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-raphf.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-rar.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-rdkafka.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-redis.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-simdjson.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-snappy.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-spx.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-sqlsrv.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-ssh2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-swoole.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-swow.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-trader.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-uuid.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-uv.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-wikidiff2.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-xdebug.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-xhprof.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-xlswriter.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-xz.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-yac.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-yaml.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-zip.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/ext/ext-zstd.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/7za-win.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/go-win.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/go-xcaddy.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/jom.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/llvm-tools.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/meson.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/nasm.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/ninja.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/pkg-config.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/protoc.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/python-win.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/strawberry-perl.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/upx.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/vswhere.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/winflexbison.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/pkg/tool/zig.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/artifact//glfw.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/artifact//musl-wrapper.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/artifact//ncurses.yml
+[12:50:34 DEBUG] Config cache hit: phar:///tmp/extrator-spc-tools/spc/config/artifact//php-src.yml
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Target\php::init
+[12:50:34 DEBUG] [INVOKE] Package\Tool\pkgconfig::resolveBuild
+[12:50:34 DEBUG] Registering build target command for package: curl
+[12:50:34 DEBUG] Registering build target command for package: frankenphp
+[12:50:34 DEBUG] Registering build target command for package: htop
+[12:50:34 DEBUG] Registering build target command for package: llvm-compiler-rt
+[12:50:34 DEBUG] Registering build target command for package: php
+[12:50:34 DEBUG] Registering build target command for package: php-cgi
+[12:50:34 DEBUG] Registering build target command for package: php-cli
+[12:50:34 DEBUG] Registering build target command for package: php-embed
+[12:50:34 DEBUG] Registering build target command for package: php-fpm
+[12:50:34 DEBUG] Registering build target command for package: php-micro
+[12:50:34 DEBUG] Registering build target command for package: re2c
