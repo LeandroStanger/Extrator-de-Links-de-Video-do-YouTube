@@ -195,7 +195,7 @@ build_windows_php() {
     cache_windows="$(cygpath -w "$cache")"
     PHP_ARCHIVE="$archive_windows" PHP_CACHE="$cache_windows" powershell.exe \
       -NoProfile -NonInteractive -Command \
-      '$ErrorActionPreference = "Stop"; Expand-Archive -LiteralPath $env:PHP_ARCHIVE -DestinationPath $env:PHP_CACHE'
+      '$ErrorActionPreference = "Stop"; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:PHP_ARCHIVE, $env:PHP_CACHE)'
   else
     printf 'A extração do PHP requer unzip ou PowerShell com cygpath.\n' >&2
     exit 1
