@@ -47,11 +47,6 @@ fs.copyFileSync(
   path.join(root, 'extrator-de-videos.desktop'),
   path.join(sourceDirectory, 'extrator-de-videos.desktop')
 );
-fs.copyFileSync(
-  path.join(root, 'extrator-de-videos-flatpak.png'),
-  path.join(sourceDirectory, 'extrator-de-videos.png')
-);
-
 const manifest = {
   'app-id': 'io.github.leandrostanger.extratorvideos',
   branch: 'stable',
@@ -76,7 +71,7 @@ const manifest = {
       'install -d /app/bin',
       'ln -s /app/opt/extrator-de-videos/extrator-de-videos /app/bin/extrator-de-videos',
       'install -Dm644 /app/opt/extrator-de-videos/extrator-de-videos.desktop /app/share/applications/io.github.leandrostanger.extratorvideos.desktop',
-      'install -Dm644 /app/opt/extrator-de-videos/extrator-de-videos.png /app/share/icons/hicolor/512x512/apps/io.github.leandrostanger.extratorvideos.png',
+      'install -Dm644 /app/opt/extrator-de-videos/resources/app-icon.png /app/share/icons/hicolor/512x512/apps/io.github.leandrostanger.extratorvideos.png',
     ],
     sources: [{
       type: 'dir',

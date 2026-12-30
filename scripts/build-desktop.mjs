@@ -38,6 +38,8 @@ function run(command, args) {
   }
 }
 
+run(process.execPath, [path.join(root, 'scripts', 'prepare-icons.mjs')]);
+
 for (const architecture of architectures) {
   const runtimePlatform = target === 'windows'
     ? 'windows'

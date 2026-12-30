@@ -14,7 +14,7 @@
 
 <div class="container">
   <div class="header">
-    <h1><img class="app-logo" src="extrator-de-videos.png" alt="" /> <span data-i18n="appTitle">Extrator de Links de Vídeo do YouTube</span></h1>
+    <h1><img class="app-logo" src="extrator-de-links-de-video-do-youtube.webp" alt="" /> <span data-i18n="appTitle">Extrator de Links de Vídeo do YouTube</span></h1>
     <div class="header-controls">
       <label class="language-control">
         <span data-i18n="language">Idioma</span>
@@ -50,7 +50,18 @@
         </button>
       </div>
       <p data-i18n="aboutDescription">O Extrator de Vídeos ajuda a listar e copiar links de vídeos de canais e playlists do YouTube.</p>
-      <p class="about-version" data-i18n="appVersion">Versão 1.0.0</p>
+      <p class="about-version" id="appVersion" data-i18n="appVersion">Versão 1.1.0</p>
+      <section class="about-updates" id="aboutUpdateSection" hidden>
+        <button class="about-update-button" id="aboutUpdateCheckButton" type="button">
+          <i class="fas fa-rotate"></i> <span data-i18n="updateCheck">Verificar atualizações</span>
+        </button>
+        <p class="about-update-status" id="aboutUpdateStatus" aria-live="polite" hidden></p>
+        <div class="about-update-downloads" id="aboutUpdateDownloads" hidden></div>
+        <section class="about-update-notes" id="aboutUpdateNotes" hidden>
+          <h3 data-i18n="updateReleaseNotes">Novidades da versão</h3>
+          <pre id="aboutUpdateNotesText"></pre>
+        </section>
+      </section>
       <section class="about-license">
         <strong data-i18n="aboutLicense">Licença: GPL-3.0-only</strong>
         <p data-i18n="aboutLicenseDetails">Distribuído sob a GNU General Public License, versão 3.0 (somente).</p>

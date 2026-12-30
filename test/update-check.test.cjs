@@ -1,0 +1,101 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {
+  checkForUpdates,
+  compareVersions,
+  getCompatibleAssets,
+  isTrustedReleaseDownload,
+  versionFromTag,
+} = require('../desktop/update-check.cjs');
+
+const releaseAsset = name => ({
+  name,
+  browser_download_url: `https://github.com/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases/download/test/${name}`,
+});
+
+test('compara versões estáveis e pré-lançamentos', () => {
+  assert.equal(compareVersions('1.0.0', '1.0.0-rc.1'), 1);
+  assert.equal(compareVersions('1.2.0', '1.1.9'), 1);
+  assert.equal(compareVersions('1.0.0-beta.2', '1.0.0-beta.11'), -1);
+  assert.equal(versionFromTag('extrator-de-links-v1.2.3'), '1.2.3');
+});
+
+test('seleciona somente instaladores compatíveis e URLs oficiais', () => {
+  const release = {
+    assets: [
+      releaseAsset('extrator-1.0.1-x86_64.AppImage'),
+      releaseAsset('extrator-1.0.1-arm64.AppImage'),
+      releaseAsset('extrator-1.0.1-x64.exe'),
+      {
+        name: 'extrator-1.0.1-x64.exe',
+        browser_download_url: 'https://example.com/installer.exe',
+      },
+    ],
+  };
+
+  assert.deepEqual(
+    getCompatibleAssets(release, 'linux', 'x64').map(asset => asset.name),
+    ['extrator-1.0.1-x86_64.AppImage']
+  );
+  assert.deepEqual(
+    getCompatibleAssets(release, 'win32', 'x64').map(asset => asset.name),
+    ['extrator-1.0.1-x64.exe']
+  );
+  assert.equal(
+    isTrustedReleaseDownload('https://github.com/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases/download/v1/file.exe'),
+    true
+  );
+  assert.equal(isTrustedReleaseDownload('https://example.com/file.exe'), false);
+});
+
+test('identifica uma versão nova usando a API de releases, incluindo pré-lançamentos', async () => {
+  let requestedUrl;
+  const result = await checkForUpdates({
+    currentVersion: '1.0.0',
+    platform: 'linux',
+    architecture: 'x64',
+    fetchImpl: async url => {
+      requestedUrl = url;
+      return {
+        ok: true,
+        json: async () => [
+          { draft: true, tag_name: 'extrator-v9.0.0', assets: [] },
+          {
+            draft: false,
+            prerelease: true,
+            tag_name: 'extrator-de-links-v1.1.0-beta.1',
+            name: 'Extrator 1.1 beta',
+            body: 'Correções e melhorias',
+            assets: [releaseAsset('extrator-1.1.0-x86_64.AppImage')],
+          },
+        ],
+      };
+    },
+  });
+
+  assert.match(requestedUrl, /api\.github\.com\/repos\/LeandroStanger\/Extrator-de-Links-de-Video-do-YouTube\/releases/);
+  assert.equal(result.latestVersion, '1.1.0-beta.1');
+  assert.equal(result.hasUpdate, true);
+  assert.equal(result.currentIsNewer, false);
+  assert.equal(result.releaseName, 'Extrator 1.1 beta');
+  assert.equal(result.assets.length, 1);
+});
+
+test('não informa que há atualização quando a versão instalada está à frente da publicação', async () => {
+  const result = await checkForUpdates({
+    currentVersion: '1.1.0',
+    platform: 'linux',
+    architecture: 'x64',
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => [{
+        draft: false,
+        tag_name: 'extrator-de-links-v1.0.0',
+        assets: [],
+      }],
+    }),
+  });
+
+  assert.equal(result.hasUpdate, false);
+  assert.equal(result.currentIsNewer, true);
+});
