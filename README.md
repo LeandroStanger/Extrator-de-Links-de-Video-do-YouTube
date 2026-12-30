@@ -36,13 +36,14 @@ sistema. A interface e os menus do Electron podem ser usados em português,
 inglês e espanhol; a preferência de idioma fica salva no aplicativo.
 As traduções da interface e dos menus ficam em arquivos separados por idioma
 em `public/locales/` (`pt.json`, `en.json` e `es.json`).
-O logo e as capturas de tela são mantidos em WebP; os builds geram o PNG nativo
-necessário para os ícones dos instaladores e do sistema.
+O logo e as capturas de tela são mantidos em WebP; os builds geram um ícone PNG
+de 512 × 512 para os instaladores e o menu do sistema.
 O menu Ferramentas permite apagar cookies e cache manualmente, com confirmação;
 idioma, canais salvos e demais configurações são preservados.
-Na janela Sobre, o aplicativo desktop verifica versões publicadas no GitHub e
-oferece o instalador compatível para download; a instalação é concluída pelo
-instalador do sistema.
+Na janela Sobre, a verificação manual consulta a release estável mais recente
+no GitHub, ignora pré-lançamentos e oferece somente instaladores compatíveis
+com o sistema e a arquitetura; a instalação é concluída pelo instalador do
+sistema.
 Os arquivos de licença por idioma ficam na raiz: `LICENSE.en.txt`,
 `LICENSE.pt-br.txt` e `LICENSE.es.txt`. As versões em português e espanhol
 são traduções não oficiais; o texto inglês é o texto legal aplicável.
@@ -64,13 +65,13 @@ sudo pacman -S nodejs npm
 npm ci
 makepkg -f
 architecture=$(uname -m)
-mv extrator-de-videos-1.2.0-1-any.pkg.tar.zst "extrator-de-links-de-video-do-youtube-1.2.0-1-${architecture}.pacman"
+mv extrator-de-videos-1.3.0-1-any.pkg.tar.zst "extrator-de-links-de-video-do-youtube-1.3.0-1-${architecture}.pacman"
 ```
 
 O pacote pode ser instalado com `pacman`:
 
 ```sh
-sudo pacman -U "./extrator-de-links-de-video-do-youtube-1.2.0-1-$(uname -m).pacman"
+sudo pacman -U "./extrator-de-links-de-video-do-youtube-1.3.0-1-$(uname -m).pacman"
 ```
 
 O arquivo `.pacman` é um pacote Arch padrão gerado pelo `makepkg` (com extensão
@@ -115,7 +116,7 @@ Flatpak requer `flatpak-builder` e o runtime/SDK Freedesktop 26.08.
 Para macOS, execute `npm run dist:mac -- x64` em um host Mac Intel e
 `npm run dist:mac -- arm64` em Apple Silicon. O build gera DMG e ZIP com
 `macOS` e a arquitetura no nome, por exemplo
-`...-1.2.0-macOS-arm64.dmg` e `...-1.2.0-macOS-arm64.zip`. Este host Linux
+`...-1.3.0-macOS-arm64.dmg` e `...-1.3.0-macOS-arm64.zip`. Este host Linux
 não produz esses arquivos. Durante a instalação no Windows, o instalador obtém o
 Microsoft Visual C++ Redistributable x64 diretamente da Microsoft, verifica a
 assinatura digital e instala a versão necessária ao PHP; é preciso ter conexão

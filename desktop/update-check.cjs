@@ -1,4 +1,4 @@
-const RELEASES_API_URL = 'https://api.github.com/repos/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases?per_page=20';
+const RELEASES_API_URL = 'https://api.github.com/repos/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases?per_page=100';
 const RELEASE_DOWNLOAD_PREFIX = '/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases/download/';
 
 function parseVersion(value) {
@@ -136,7 +136,7 @@ async function checkForUpdates({
     throw new TypeError('A resposta do GitHub não contém uma lista de versões.');
   }
   const publishedReleases = releases
-    .filter(release => !release.draft)
+    .filter(release => !release.draft && !release.prerelease)
     .map(release => ({ release, version: versionFromTag(release.tag_name) }))
     .filter(candidate => candidate.version)
     .sort((left, right) => compareVersions(right.version, left.version));
