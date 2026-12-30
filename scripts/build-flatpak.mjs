@@ -48,10 +48,10 @@ fs.copyFileSync(
   path.join(sourceDirectory, 'extrator-de-videos.desktop')
 );
 const manifest = {
-  'app-id': 'io.github.leandrostanger.extratorvideos',
+  'app-id': 'io.github.leandrostanger.extrator_de_links_de_video_do_youtube',
   branch: 'stable',
   runtime: 'org.freedesktop.Platform',
-  'runtime-version': '25.08',
+  'runtime-version': '26.08',
   sdk: 'org.freedesktop.Sdk',
   command: 'extrator-de-videos',
   'finish-args': [
@@ -70,8 +70,8 @@ const manifest = {
       'cp -a . /app/opt/extrator-de-videos/',
       'install -d /app/bin',
       'ln -s /app/opt/extrator-de-videos/extrator-de-videos /app/bin/extrator-de-videos',
-      'install -Dm644 /app/opt/extrator-de-videos/extrator-de-videos.desktop /app/share/applications/io.github.leandrostanger.extratorvideos.desktop',
-      'install -Dm644 /app/opt/extrator-de-videos/resources/app-icon.png /app/share/icons/hicolor/512x512/apps/io.github.leandrostanger.extratorvideos.png',
+      'install -Dm644 /app/opt/extrator-de-videos/extrator-de-videos.desktop /app/share/applications/io.github.leandrostanger.extrator_de_links_de_video_do_youtube.desktop',
+      'install -Dm644 /app/opt/extrator-de-videos/resources/app-icon.png /app/share/icons/hicolor/512x512/apps/io.github.leandrostanger.extrator_de_links_de_video_do_youtube.png',
     ],
     sources: [{
       type: 'dir',
@@ -106,6 +106,6 @@ run('flatpak', [
   '--runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo',
   repositoryDirectory,
   artifactPath,
-  'io.github.leandrostanger.extratorvideos',
+  'io.github.leandrostanger.extrator_de_links_de_video_do_youtube',
   'stable',
 ]);
