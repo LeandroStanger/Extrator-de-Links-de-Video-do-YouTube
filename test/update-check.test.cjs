@@ -48,7 +48,7 @@ test('seleciona somente instaladores compatíveis e URLs oficiais', () => {
   assert.equal(isTrustedReleaseDownload('https://example.com/file.exe'), false);
 });
 
-test('identifica uma versão nova usando a API de releases, incluindo pré-lançamentos', async () => {
+test('identifica a release estável mais recente e ignora rascunhos e pré-lançamentos', async () => {
   let requestedUrl;
   const result = await checkForUpdates({
     currentVersion: '1.0.0',
@@ -63,8 +63,14 @@ test('identifica uma versão nova usando a API de releases, incluindo pré-lanç
           {
             draft: false,
             prerelease: true,
-            tag_name: 'extrator-de-links-v1.1.0-beta.1',
-            name: 'Extrator 1.1 beta',
+            tag_name: 'extrator-de-links-v1.2.0-rc.1',
+            assets: [releaseAsset('extrator-1.2.0-x86_64.AppImage')],
+          },
+          {
+            draft: false,
+            prerelease: false,
+            tag_name: 'extrator-de-links-v1.1.0',
+            name: 'Extrator 1.1',
             body: 'Correções e melhorias',
             assets: [releaseAsset('extrator-1.1.0-x86_64.AppImage')],
           },
@@ -74,16 +80,18 @@ test('identifica uma versão nova usando a API de releases, incluindo pré-lanç
   });
 
   assert.match(requestedUrl, /api\.github\.com\/repos\/LeandroStanger\/Extrator-de-Links-de-Video-do-YouTube\/releases/);
-  assert.equal(result.latestVersion, '1.1.0-beta.1');
+  assert.equal(result.latestVersion, '1.1.0');
   assert.equal(result.hasUpdate, true);
   assert.equal(result.currentIsNewer, false);
-  assert.equal(result.releaseName, 'Extrator 1.1 beta');
-  assert.equal(result.assets.length, 1);
+  assert.equal(result.releaseName, 'Extrator 1.1');
+  assert.deepEqual(result.assets.map(asset => asset.name), [
+    'extrator-1.1.0-x86_64.AppImage',
+  ]);
 });
 
 test('não informa que há atualização quando a versão instalada está à frente da publicação', async () => {
   const result = await checkForUpdates({
-    currentVersion: '1.2.0',
+    currentVersion: '1.3.0',
     platform: 'linux',
     architecture: 'x64',
     fetchImpl: async () => ({
