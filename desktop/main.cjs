@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
+const { checkForUpdates, isTrustedReleaseDownload } = require('./update-check.cjs');
 
 const appDirectory = path.resolve(__dirname, '..');
 const publicDirectory = path.join(appDirectory, 'public');
@@ -129,6 +130,19 @@ ipcMain.handle('app:set-menu-language', (_event, language) => {
   setApplicationMenu(language);
 });
 
+ipcMain.handle('app:get-version', () => app.getVersion());
+ipcMain.handle('app:check-for-updates', () => checkForUpdates({
+  currentVersion: app.getVersion(),
+  platform: process.platform,
+  architecture: process.arch,
+}));
+ipcMain.handle('app:open-update-download', async (_event, downloadUrl) => {
+  if (!isTrustedReleaseDownload(downloadUrl)) {
+    throw new TypeError('O instalador não pertence às publicações oficiais do GitHub.');
+  }
+  await shell.openExternal(downloadUrl);
+});
+
 function findAvailablePort() {
   return new Promise((resolve, reject) => {
     const probe = net.createServer();
@@ -241,13 +255,16 @@ async function startPhpServer() {
 }
 
 function createWindow() {
+  const packagedIconPath = path.join(process.resourcesPath, 'app-icon.png');
   const window = new BrowserWindow({
     width: 1200,
     height: 850,
     minWidth: 760,
     minHeight: 600,
     show: false,
-    icon: path.join(appDirectory, 'extrator-de-videos.png'),
+    icon: app.isPackaged && fs.existsSync(packagedIconPath)
+      ? packagedIconPath
+      : path.join(publicDirectory, 'extrator-de-links-de-video-do-youtube.webp'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

@@ -70,6 +70,13 @@ function initializeApp() {
   const aboutDialog = document.getElementById('aboutDialog');
   const aboutCloseButton = document.getElementById('aboutCloseButton');
   const aboutLicenseFrame = document.getElementById('aboutLicenseFrame');
+  const appVersionElement = document.getElementById('appVersion');
+  const aboutUpdateSection = document.getElementById('aboutUpdateSection');
+  const aboutUpdateCheckButton = document.getElementById('aboutUpdateCheckButton');
+  const aboutUpdateStatus = document.getElementById('aboutUpdateStatus');
+  const aboutUpdateDownloads = document.getElementById('aboutUpdateDownloads');
+  const aboutUpdateNotes = document.getElementById('aboutUpdateNotes');
+  const aboutUpdateNotesText = document.getElementById('aboutUpdateNotesText');
 
   // ─── Estado ──────────────────────────────────────────────────
   let currentVideos = [];
@@ -77,6 +84,7 @@ function initializeApp() {
   let currentFilter = 'all';
   let currentLanguage = 'pt';
   let lastPlaylistData = null;
+  let installedAppVersion = null;
 
   function t(key, values = {}) {
     let message = window.APP_TRANSLATIONS[currentLanguage][key] ||
@@ -113,6 +121,83 @@ function initializeApp() {
       es: 'LICENSE.es.txt'
     };
     aboutLicenseFrame.src = `/${licenseFiles[currentLanguage]}`;
+    if (installedAppVersion) {
+      appVersionElement.textContent = t('appVersion', { version: installedAppVersion });
+    }
+  }
+
+  function initializeUpdateChecker() {
+    const bridge = window.electronBridge;
+    if (!bridge?.checkForUpdates || !aboutUpdateSection || !aboutUpdateCheckButton) return;
+
+    aboutUpdateSection.hidden = false;
+    bridge.getAppVersion().then(version => {
+      installedAppVersion = version;
+      appVersionElement.textContent = t('appVersion', { version });
+    }).catch(error => {
+      console.error('Não foi possível consultar a versão do aplicativo:', error);
+    });
+
+    aboutUpdateCheckButton.addEventListener('click', async () => {
+      aboutUpdateCheckButton.disabled = true;
+      aboutUpdateStatus.hidden = false;
+      aboutUpdateStatus.textContent = t('updateChecking');
+      aboutUpdateDownloads.replaceChildren();
+      aboutUpdateDownloads.hidden = true;
+      aboutUpdateNotes.hidden = true;
+
+      try {
+        const update = await bridge.checkForUpdates();
+        installedAppVersion = update.currentVersion;
+        appVersionElement.textContent = t('appVersion', { version: update.currentVersion });
+        if (!update.hasUpdate) {
+          aboutUpdateStatus.textContent = update.currentIsNewer
+            ? t('updateInstalledAhead', {
+              version: update.currentVersion,
+              latestVersion: update.latestVersion,
+            })
+            : t('updateLatest', { version: update.currentVersion });
+          return;
+        }
+
+        aboutUpdateStatus.textContent = t('updateAvailable', { version: update.latestVersion });
+        if (update.releaseNotes) {
+          aboutUpdateNotesText.textContent = update.releaseNotes;
+          aboutUpdateNotes.hidden = false;
+        }
+
+        if (!update.assets.length) {
+          aboutUpdateStatus.textContent = t('updatePackageMissing', { version: update.latestVersion });
+          return;
+        }
+
+        for (const asset of update.assets) {
+          const downloadButton = document.createElement('button');
+          downloadButton.className = 'about-update-button';
+          downloadButton.type = 'button';
+          downloadButton.textContent = t('updateDownload', { format: asset.format });
+          downloadButton.addEventListener('click', async () => {
+            downloadButton.disabled = true;
+            try {
+              await bridge.openUpdateDownload(asset.downloadUrl);
+              aboutUpdateStatus.textContent = t('updateDownloadOpened');
+            } catch (error) {
+              console.error('Não foi possível abrir o instalador da atualização:', error);
+              aboutUpdateStatus.textContent = t('updateDownloadFailed');
+            } finally {
+              downloadButton.disabled = false;
+            }
+          });
+          aboutUpdateDownloads.appendChild(downloadButton);
+        }
+        aboutUpdateDownloads.hidden = false;
+      } catch (error) {
+        console.error('Não foi possível verificar atualizações:', error);
+        aboutUpdateStatus.textContent = t('updateError');
+      } finally {
+        aboutUpdateCheckButton.disabled = false;
+      }
+    });
   }
 
   function setLanguage(language) {
@@ -938,5 +1023,6 @@ function initializeApp() {
     event.preventDefault();
   });
   setLanguage(localStorage.getItem('extrator-de-videos-language') || 'pt');
+  initializeUpdateChecker();
 
 }

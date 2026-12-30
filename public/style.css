@@ -305,6 +305,71 @@ body {
   color: var(--primary);
 }
 
+.about-updates {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.about-update-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--bg-row);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.about-update-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.about-update-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.about-update-status {
+  margin: 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.about-update-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.about-update-notes {
+  width: 100%;
+}
+
+.about-update-notes h3 {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.about-update-notes pre {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0;
+  color: var(--text-secondary);
+  font: inherit;
+  white-space: pre-wrap;
+}
+
 .license-document {
   display: block;
   width: 100%;

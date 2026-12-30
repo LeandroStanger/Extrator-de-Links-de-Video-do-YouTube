@@ -1,6 +1,6 @@
 {
   "name": "extrator-de-videos",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Extrator de Links de Vídeo do YouTube",
   "homepage": "https://github.com/LeandroStanger/UniversidadeLivre",
@@ -10,6 +10,7 @@
   "desktopName": "extrator-de-videos",
   "scripts": {
     "start": "electron .",
+    "prepare:icons": "node scripts/prepare-icons.mjs",
     "dist:linux": "node scripts/build-desktop.mjs linux",
     "dist:windows": "node scripts/build-desktop.mjs windows",
     "dist:flatpak": "node scripts/build-desktop.mjs flatpak",
@@ -17,7 +18,8 @@
   },
   "devDependencies": {
     "electron": "44.11.2",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "sharp": "0.35.6"
   },
   "build": {
     "appId": "io.github.leandrostanger.extratorvideos",
@@ -33,10 +35,10 @@
     "files": [
       "desktop/**/*",
       "public/**/*",
+      "screenshots/**/*",
       "server.php",
       "LICENSE",
       "LICENSE.*.txt",
-      "extrator-de-videos.png",
       "package.json"
     ],
     "extraResources": [
@@ -46,10 +48,14 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "build/generated-icons/app-icon.png",
+        "to": "app-icon.png"
       }
     ],
     "linux": {
-      "icon": "extrator-de-videos.png",
+      "icon": "build/generated-icons/app-icon.png",
       "syncDesktopName": true,
       "maintainer": "Leandro Stanger",
       "category": "AudioVideo",
@@ -61,7 +67,7 @@
       ]
     },
     "win": {
-      "icon": "extrator-de-videos.png",
+      "icon": "build/generated-icons/app-icon.png",
       "target": [
         "nsis"
       ],
@@ -73,7 +79,7 @@
       "include": "scripts/windows-installer.nsh"
     },
     "mac": {
-      "icon": "extrator-de-videos.png",
+      "icon": "build/generated-icons/app-icon.png",
       "category": "public.app-category.video",
       "artifactName": "extrator-de-links-de-video-do-youtube-${version}-macOS-${arch}.${ext}",
       "target": [
