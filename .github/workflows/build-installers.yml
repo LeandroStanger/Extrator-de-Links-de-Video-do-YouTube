@@ -111,7 +111,7 @@ jobs:
             flatpak_arch=aarch64
           fi
           sudo flatpak install --system --noninteractive --assumeyes --arch="$flatpak_arch" flathub \
-            org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
+            org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
 
       - name: Install PHP build tools
         if: matrix.target == 'mac'

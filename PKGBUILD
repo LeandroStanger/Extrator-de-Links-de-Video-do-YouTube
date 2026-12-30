@@ -1,5 +1,5 @@
 pkgname=extrator-de-videos
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc='Extrator de Links de Vídeo do YouTube'
 arch=('any')
@@ -37,7 +37,7 @@ package() {
   install -Dm644 -t "$pkgdir/usr/lib/$pkgname/screenshots" "$startdir"/screenshots/*.webp
   install -Dm755 "$startdir/extrator-de-videos" "$pkgdir/usr/bin/extrator-de-videos"
   install -Dm644 "$startdir/build/generated-icons/app-icon.png" \
-    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.leandrostanger.extratorvideos.png"
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.leandrostanger.extrator_de_links_de_video_do_youtube.png"
   install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$startdir/extrator-de-videos.desktop" \
     "$pkgdir/usr/share/applications/extrator-de-videos.desktop"

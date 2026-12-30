@@ -83,7 +83,7 @@ test('identifica uma versão nova usando a API de releases, incluindo pré-lanç
 
 test('não informa que há atualização quando a versão instalada está à frente da publicação', async () => {
   const result = await checkForUpdates({
-    currentVersion: '1.1.0',
+    currentVersion: '1.2.0',
     platform: 'linux',
     architecture: 'x64',
     fetchImpl: async () => ({
