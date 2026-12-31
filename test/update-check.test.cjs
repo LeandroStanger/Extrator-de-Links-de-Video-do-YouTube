@@ -132,3 +132,23 @@ test('não informa que há atualização quando a versão instalada está à fre
   assert.equal(result.hasUpdate, false);
   assert.equal(result.currentIsNewer, true);
 });
+
+test('cancela a consulta de atualizações quando o sinal recebido é abortado', async () => {
+  const controller = new AbortController();
+  let requestSignal;
+  const check = checkForUpdates({
+    currentVersion: '1.0.0',
+    platform: 'linux',
+    architecture: 'x64',
+    signal: controller.signal,
+    fetchImpl: (_url, options) => new Promise((_resolve, reject) => {
+      requestSignal = options.signal;
+      requestSignal.addEventListener('abort', () => reject(requestSignal.reason), { once: true });
+    }),
+  });
+
+  controller.abort();
+
+  await assert.rejects(check, error => error.name === 'AbortError');
+  assert.equal(requestSignal.aborted, true);
+});

@@ -135,6 +135,7 @@ async function checkForUpdates({
   architecture,
   installedPackageType = null,
   fetchImpl = globalThis.fetch,
+  signal,
 }) {
   if (!parseVersion(currentVersion)) {
     throw new TypeError('A versão instalada do aplicativo não é válida.');
@@ -143,6 +144,9 @@ async function checkForUpdates({
     throw new TypeError('A verificação de atualização precisa de uma função fetch.');
   }
 
+  const requestSignal = signal
+    ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
+    : AbortSignal.timeout(15000);
   const response = await fetchImpl(RELEASES_API_URL, {
     cache: 'no-store',
     headers: {
@@ -150,7 +154,7 @@ async function checkForUpdates({
       'User-Agent': 'Extrator-de-Links-de-Video-do-YouTube',
       'X-GitHub-Api-Version': '2022-11-28',
     },
-    signal: AbortSignal.timeout(15000),
+    signal: requestSignal,
   });
   if (!response.ok) {
     throw new Error(`A consulta ao GitHub falhou (HTTP ${response.status}).`);

@@ -77,6 +77,7 @@ function initializeApp() {
   const aboutUpdateProgress = document.getElementById('aboutUpdateProgress');
   const aboutUpdateProgressBar = document.getElementById('aboutUpdateProgressBar');
   const aboutUpdateProgressLabel = document.getElementById('aboutUpdateProgressLabel');
+  const aboutUpdateCancelCheckButton = document.getElementById('aboutUpdateCancelCheckButton');
   const aboutUpdateDownloads = document.getElementById('aboutUpdateDownloads');
   const aboutUpdateRestartButton = document.getElementById('aboutUpdateRestartButton');
   const aboutUpdateNotes = document.getElementById('aboutUpdateNotes');
@@ -132,7 +133,12 @@ function initializeApp() {
 
   function initializeUpdateChecker() {
     const bridge = window.electronBridge;
-    if (!bridge?.checkForUpdates || !aboutUpdateSection || !aboutUpdateCheckButton) return;
+    if (
+      !bridge?.checkForUpdates
+      || !bridge.cancelUpdateCheck
+      || !aboutUpdateSection
+      || !aboutUpdateCheckButton
+    ) return;
 
     aboutUpdateSection.hidden = false;
     bridge.getAppVersion().then(version => {
@@ -142,14 +148,17 @@ function initializeApp() {
       console.error('Não foi possível consultar a versão do aplicativo:', error);
     });
 
-    aboutUpdateCheckButton.addEventListener('click', async () => {
+    const runUpdateCheck = async () => {
       aboutUpdateCheckButton.disabled = true;
       aboutUpdateStatus.hidden = false;
       aboutUpdateStatus.textContent = t('updateChecking');
-      aboutUpdateProgress.hidden = true;
+      aboutUpdateProgress.hidden = false;
+      aboutUpdateProgressBar.removeAttribute('value');
+      aboutUpdateProgressLabel.textContent = '';
+      aboutUpdateCancelCheckButton.hidden = false;
+      aboutUpdateCancelCheckButton.disabled = false;
       aboutUpdateDownloads.replaceChildren();
       aboutUpdateDownloads.hidden = true;
-      aboutUpdateRestartButton.hidden = true;
       aboutUpdateNotes.hidden = true;
 
       try {
@@ -268,10 +277,34 @@ function initializeApp() {
         }
         aboutUpdateDownloads.hidden = false;
       } catch (error) {
-        console.error('Não foi possível verificar atualizações:', error);
-        aboutUpdateStatus.textContent = t('updateError');
+        if (error.name === 'AbortError') {
+          aboutUpdateStatus.textContent = t('updateCheckCancelled');
+        } else {
+          console.error('Não foi possível verificar atualizações:', error);
+          aboutUpdateStatus.textContent = t('updateError');
+        }
       } finally {
+        aboutUpdateProgress.hidden = true;
+        aboutUpdateCancelCheckButton.hidden = true;
+        aboutUpdateCancelCheckButton.disabled = false;
         aboutUpdateCheckButton.disabled = false;
+      }
+    };
+
+    aboutUpdateCheckButton.addEventListener('click', runUpdateCheck);
+    aboutUpdateCancelCheckButton.addEventListener('click', async () => {
+      aboutUpdateCancelCheckButton.disabled = true;
+      aboutUpdateStatus.textContent = t('updateCancelling');
+      try {
+        const cancelled = await bridge.cancelUpdateCheck();
+        if (!cancelled) {
+          aboutUpdateStatus.textContent = t('updateCancelUnavailable');
+          aboutUpdateCancelCheckButton.hidden = true;
+        }
+      } catch (error) {
+        console.error('Não foi possível cancelar a verificação de atualização:', error);
+        aboutUpdateStatus.textContent = t('updateCancelFailed', { message: error.message });
+        aboutUpdateCancelCheckButton.disabled = false;
       }
     });
 
@@ -285,6 +318,8 @@ function initializeApp() {
         aboutUpdateRestartButton.disabled = false;
       }
     });
+
+    void runUpdateCheck();
   }
 
   function setLanguage(language) {

@@ -40,10 +40,12 @@ O logo e as capturas de tela são mantidos em WebP; os builds geram um ícone PN
 de 512 × 512 para os instaladores e o menu do sistema.
 O menu Ferramentas permite apagar cookies e cache manualmente, com confirmação;
 idioma, canais salvos e demais configurações são preservados.
-Na janela Sobre, a verificação manual consulta a release estável mais recente
-no GitHub, ignora pré-lançamentos e oferece somente instaladores compatíveis
-com o sistema e a arquitetura; a instalação é concluída pelo instalador do
-sistema.
+Ao iniciar, o aplicativo consulta a release estável mais recente no GitHub,
+ignora pré-lançamentos e oferece somente instaladores compatíveis com o sistema
+e a arquitetura. Na janela Sobre, o usuário pode iniciar outra verificação ou
+cancelar a que estiver em andamento. Para instalações pelo Pacman ou AppImage,
+o aplicativo baixa o pacote compatível, permite iniciar a instalação e só
+mostra o botão para reiniciar após a instalação ser concluída.
 Os arquivos de licença por idioma ficam na raiz: `LICENSE.en.txt`,
 `LICENSE.pt-br.txt` e `LICENSE.es.txt`. As versões em português e espanhol
 são traduções não oficiais; o texto inglês é o texto legal aplicável.

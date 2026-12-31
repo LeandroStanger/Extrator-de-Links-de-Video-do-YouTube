@@ -31,6 +31,7 @@ let phpServer;
 let appUrl;
 let menuLanguage = 'pt';
 let downloadedUpdate;
+let updateCheckAbortController;
 
 function setApplicationMenu(language) {
   menuLanguage = language;
@@ -155,7 +156,28 @@ function getUpdateContext() {
   };
 }
 
-ipcMain.handle('app:check-for-updates', () => checkForUpdates(getUpdateContext()));
+ipcMain.handle('app:check-for-updates', async () => {
+  if (updateCheckAbortController) {
+    throw new Error('Uma verificação de atualização já está em andamento.');
+  }
+  const controller = new AbortController();
+  updateCheckAbortController = controller;
+  try {
+    return await checkForUpdates({
+      ...getUpdateContext(),
+      signal: controller.signal,
+    });
+  } finally {
+    if (updateCheckAbortController === controller) {
+      updateCheckAbortController = undefined;
+    }
+  }
+});
+ipcMain.handle('app:cancel-update-check', () => {
+  if (!updateCheckAbortController) return false;
+  updateCheckAbortController.abort();
+  return true;
+});
 ipcMain.handle('app:open-update-download', async (_event, downloadUrl) => {
   if (!isTrustedReleaseDownload(downloadUrl)) {
     throw new TypeError('O instalador não pertence às publicações oficiais do GitHub.');
