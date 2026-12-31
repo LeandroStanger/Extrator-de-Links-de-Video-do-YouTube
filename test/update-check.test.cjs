@@ -91,7 +91,7 @@ test('identifica a release estável mais recente e ignora rascunhos e pré-lanç
 
 test('não informa que há atualização quando a versão instalada está à frente da publicação', async () => {
   const result = await checkForUpdates({
-    currentVersion: '1.3.0',
+    currentVersion: '1.3.1',
     platform: 'linux',
     architecture: 'x64',
     fetchImpl: async () => ({
