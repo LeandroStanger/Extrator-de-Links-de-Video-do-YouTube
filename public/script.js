@@ -74,7 +74,11 @@ function initializeApp() {
   const aboutUpdateSection = document.getElementById('aboutUpdateSection');
   const aboutUpdateCheckButton = document.getElementById('aboutUpdateCheckButton');
   const aboutUpdateStatus = document.getElementById('aboutUpdateStatus');
+  const aboutUpdateProgress = document.getElementById('aboutUpdateProgress');
+  const aboutUpdateProgressBar = document.getElementById('aboutUpdateProgressBar');
+  const aboutUpdateProgressLabel = document.getElementById('aboutUpdateProgressLabel');
   const aboutUpdateDownloads = document.getElementById('aboutUpdateDownloads');
+  const aboutUpdateRestartButton = document.getElementById('aboutUpdateRestartButton');
   const aboutUpdateNotes = document.getElementById('aboutUpdateNotes');
   const aboutUpdateNotesText = document.getElementById('aboutUpdateNotesText');
 
@@ -142,8 +146,10 @@ function initializeApp() {
       aboutUpdateCheckButton.disabled = true;
       aboutUpdateStatus.hidden = false;
       aboutUpdateStatus.textContent = t('updateChecking');
+      aboutUpdateProgress.hidden = true;
       aboutUpdateDownloads.replaceChildren();
       aboutUpdateDownloads.hidden = true;
+      aboutUpdateRestartButton.hidden = true;
       aboutUpdateNotes.hidden = true;
 
       try {
@@ -175,17 +181,87 @@ function initializeApp() {
           const downloadButton = document.createElement('button');
           downloadButton.className = 'about-update-button';
           downloadButton.type = 'button';
+          const installWithPacman = asset.type === 'pacman'
+            && update.installedPackageType === 'pacman'
+            && bridge.downloadUpdate
+            && bridge.installPacmanUpdate;
+          const installWithAppImage = asset.type === 'appimage'
+            && update.installedPackageType === 'appimage'
+            && bridge.downloadUpdate
+            && bridge.installAppImageUpdate;
+          const directInstallType = installWithPacman
+            ? 'pacman'
+            : installWithAppImage
+              ? 'appimage'
+              : null;
           downloadButton.textContent = t('updateDownload', { format: asset.format });
           downloadButton.addEventListener('click', async () => {
             downloadButton.disabled = true;
+            aboutUpdateCheckButton.disabled = true;
             try {
+              if (directInstallType && downloadButton.dataset.stage !== 'install') {
+                aboutUpdateStatus.textContent = t('updateDownloading');
+                aboutUpdateProgress.hidden = false;
+                aboutUpdateProgressBar.removeAttribute('value');
+                aboutUpdateProgressLabel.textContent = '';
+                const unsubscribe = bridge.onUpdateDownloadProgress?.(progress => {
+                  if (progress.percent === null) {
+                    aboutUpdateProgressBar.removeAttribute('value');
+                  } else {
+                    aboutUpdateProgressBar.value = progress.percent;
+                  }
+                  aboutUpdateProgressLabel.textContent = progress.percent === null
+                    ? ''
+                    : t('updateDownloadProgress', { percent: progress.percent });
+                });
+                try {
+                  await bridge.downloadUpdate(directInstallType);
+                } finally {
+                  unsubscribe?.();
+                }
+                downloadButton.dataset.stage = 'install';
+                downloadButton.textContent = t(directInstallType === 'pacman'
+                  ? 'updateInstallPacman'
+                  : 'updateInstallAppImage');
+                aboutUpdateStatus.textContent = t('updateDownloadReady');
+                aboutUpdateProgress.hidden = true;
+                return;
+              }
+              if (directInstallType) {
+                aboutUpdateProgress.hidden = true;
+                aboutUpdateStatus.textContent = t(directInstallType === 'pacman'
+                  ? 'updateInstallingPacman'
+                  : 'updateInstallingAppImage');
+                const result = await (installWithPacman
+                  ? bridge.installPacmanUpdate()
+                  : bridge.installAppImageUpdate());
+                aboutUpdateStatus.textContent = t('updateInstallComplete', {
+                  version: result.version,
+                });
+                aboutUpdateDownloads.hidden = true;
+                aboutUpdateRestartButton.hidden = false;
+                return;
+              }
               await bridge.openUpdateDownload(asset.downloadUrl);
               aboutUpdateStatus.textContent = t('updateDownloadOpened');
             } catch (error) {
-              console.error('Não foi possível abrir o instalador da atualização:', error);
-              aboutUpdateStatus.textContent = t('updateDownloadFailed');
+              console.error(
+                directInstallType && downloadButton.dataset.stage === 'install'
+                  ? 'Não foi possível instalar a atualização:'
+                  : directInstallType
+                    ? 'Não foi possível baixar a atualização:'
+                    : 'Não foi possível abrir o instalador da atualização:',
+                error
+              );
+              aboutUpdateProgress.hidden = true;
+              aboutUpdateStatus.textContent = directInstallType
+                ? downloadButton.dataset.stage === 'install'
+                  ? t('updateInstallFailed', { message: error.message })
+                  : t('updateDownloadFailed', { message: error.message })
+                : t('updateOpenDownloadFailed');
             } finally {
               downloadButton.disabled = false;
+              aboutUpdateCheckButton.disabled = false;
             }
           });
           aboutUpdateDownloads.appendChild(downloadButton);
@@ -196,6 +272,17 @@ function initializeApp() {
         aboutUpdateStatus.textContent = t('updateError');
       } finally {
         aboutUpdateCheckButton.disabled = false;
+      }
+    });
+
+    aboutUpdateRestartButton.addEventListener('click', async () => {
+      aboutUpdateRestartButton.disabled = true;
+      try {
+        await bridge.restartApp();
+      } catch (error) {
+        console.error('Não foi possível reiniciar o aplicativo:', error);
+        aboutUpdateStatus.textContent = t('updateRestartFailed', { message: error.message });
+        aboutUpdateRestartButton.disabled = false;
       }
     });
   }

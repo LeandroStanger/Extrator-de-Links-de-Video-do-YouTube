@@ -72,7 +72,13 @@ function isTrustedReleaseDownload(value) {
   }
 }
 
-function getCompatibleAssets(release, platform, architecture) {
+function getCompatibleAssets(
+  release,
+  platform,
+  architecture,
+  installedPackageType = null,
+  releaseVersion = null
+) {
   const arch = normalizeArchitecture(architecture);
   if (!arch || !Array.isArray(release.assets)) return [];
 
@@ -84,23 +90,41 @@ function getCompatibleAssets(release, platform, architecture) {
   } else if (platform === 'linux') {
     const linuxArchitecture = arch === 'arm64' ? 'aarch64' : 'x86_64';
     rules = [
-      { suffix: `-${arch === 'arm64' ? 'arm64' : 'x86_64'}.AppImage`, format: 'AppImage' },
-      { suffix: `-${linuxArchitecture}.flatpak`, format: 'Flatpak' },
-      { suffix: `-${arch === 'arm64' ? 'arm64' : 'amd64'}.deb`, format: 'DEB/APT' },
-      { suffix: `-${linuxArchitecture}.rpm`, format: 'RPM/DNF' },
-      { suffix: `-${arch === 'arm64' ? 'aarch64' : 'x64'}.pacman`, format: 'Pacman' },
+      {
+        suffix: `-${arch === 'arm64' ? 'arm64' : 'x86_64'}.AppImage`,
+        format: 'AppImage',
+        type: 'appimage',
+      },
+      { suffix: `-${linuxArchitecture}.flatpak`, format: 'Flatpak', type: 'flatpak' },
+      {
+        suffix: `-${arch === 'arm64' ? 'arm64' : 'amd64'}.deb`,
+        format: 'DEB/APT',
+        type: 'deb',
+      },
+      { suffix: `-${linuxArchitecture}.rpm`, format: 'RPM/DNF', type: 'rpm' },
+      {
+        suffix: `-${arch === 'arm64' ? 'aarch64' : 'x64'}.pacman`,
+        format: 'Pacman',
+        type: 'pacman',
+      },
     ];
   }
 
-  return rules.flatMap(({ suffix, format }) => {
+  return rules.flatMap(({ suffix, format, type }) => {
+    if (installedPackageType && type !== installedPackageType) return [];
     const asset = release.assets.find(candidate =>
       String(candidate.name || '').toLowerCase().endsWith(suffix.toLowerCase())
+      && (!releaseVersion
+        || String(candidate.name || '').startsWith(
+          `extrator-de-links-de-video-do-youtube-${releaseVersion}-`
+        ))
       && isTrustedReleaseDownload(candidate.browser_download_url)
     );
     return asset ? [{
       name: asset.name,
       downloadUrl: asset.browser_download_url,
       format,
+      ...(type ? { type } : {}),
     }] : [];
   });
 }
@@ -109,6 +133,7 @@ async function checkForUpdates({
   currentVersion,
   platform,
   architecture,
+  installedPackageType = null,
   fetchImpl = globalThis.fetch,
 }) {
   if (!parseVersion(currentVersion)) {
@@ -153,7 +178,14 @@ async function checkForUpdates({
     currentIsNewer: versionComparison < 0,
     releaseName: String(latest.release.name || latest.version),
     releaseNotes: String(latest.release.body || ''),
-    assets: getCompatibleAssets(latest.release, platform, architecture),
+    assets: getCompatibleAssets(
+      latest.release,
+      platform,
+      architecture,
+      installedPackageType,
+      latest.version
+    ),
+    installedPackageType,
   };
 }
 

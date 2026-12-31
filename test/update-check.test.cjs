@@ -48,6 +48,31 @@ test('seleciona somente instaladores compatíveis e URLs oficiais', () => {
   assert.equal(isTrustedReleaseDownload('https://example.com/file.exe'), false);
 });
 
+test('limita as atualizações Linux ao formato do gerenciador que instalou o aplicativo', () => {
+  const release = {
+    assets: [
+      releaseAsset('extrator-de-links-de-video-do-youtube-1.3.2-x86_64.AppImage'),
+      releaseAsset('extrator-de-links-de-video-do-youtube-1.3.2-x86_64.flatpak'),
+      releaseAsset('extrator-de-links-de-video-do-youtube-1.3.2-amd64.deb'),
+      releaseAsset('extrator-de-links-de-video-do-youtube-1.3.2-x86_64.rpm'),
+      releaseAsset('extrator-de-links-de-video-do-youtube-1.3.2-x64.pacman'),
+    ],
+  };
+
+  assert.deepEqual(
+    getCompatibleAssets(release, 'linux', 'x64', 'pacman').map(asset => asset.format),
+    ['Pacman']
+  );
+  assert.deepEqual(
+    getCompatibleAssets(release, 'linux', 'x64', 'deb').map(asset => asset.format),
+    ['DEB/APT']
+  );
+  assert.deepEqual(
+    getCompatibleAssets(release, 'linux', 'x64', 'pacman', '1.3.1'),
+    []
+  );
+});
+
 test('identifica a release estável mais recente e ignora rascunhos e pré-lançamentos', async () => {
   let requestedUrl;
   const result = await checkForUpdates({
@@ -72,7 +97,7 @@ test('identifica a release estável mais recente e ignora rascunhos e pré-lanç
             tag_name: 'extrator-de-links-v1.1.0',
             name: 'Extrator 1.1',
             body: 'Correções e melhorias',
-            assets: [releaseAsset('extrator-1.1.0-x86_64.AppImage')],
+            assets: [releaseAsset('extrator-de-links-de-video-do-youtube-1.1.0-x86_64.AppImage')],
           },
         ],
       };
@@ -85,7 +110,7 @@ test('identifica a release estável mais recente e ignora rascunhos e pré-lanç
   assert.equal(result.currentIsNewer, false);
   assert.equal(result.releaseName, 'Extrator 1.1');
   assert.deepEqual(result.assets.map(asset => asset.name), [
-    'extrator-1.1.0-x86_64.AppImage',
+    'extrator-de-links-de-video-do-youtube-1.1.0-x86_64.AppImage',
   ]);
 });
 

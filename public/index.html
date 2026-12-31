@@ -50,13 +50,20 @@
         </button>
       </div>
       <p data-i18n="aboutDescription">O Extrator de Vídeos ajuda a listar e copiar links de vídeos de canais e playlists do YouTube.</p>
-      <p class="about-version" id="appVersion" data-i18n="appVersion">Versão 1.3.1</p>
+      <p class="about-version" id="appVersion" data-i18n="appVersion">Versão 1.4.0</p>
       <section class="about-updates" id="aboutUpdateSection" hidden>
         <button class="about-update-button" id="aboutUpdateCheckButton" type="button">
           <i class="fas fa-rotate"></i> <span data-i18n="updateCheck">Verificar atualizações</span>
         </button>
         <p class="about-update-status" id="aboutUpdateStatus" aria-live="polite" hidden></p>
+        <div class="about-update-progress" id="aboutUpdateProgress" hidden>
+          <progress id="aboutUpdateProgressBar" max="100"></progress>
+          <span id="aboutUpdateProgressLabel" aria-live="polite"></span>
+        </div>
         <div class="about-update-downloads" id="aboutUpdateDownloads" hidden></div>
+        <button class="about-update-button" id="aboutUpdateRestartButton" type="button" hidden>
+          <i class="fas fa-rotate-right"></i> <span data-i18n="updateRestart">Reiniciar aplicativo</span>
+        </button>
         <section class="about-update-notes" id="aboutUpdateNotes" hidden>
           <h3 data-i18n="updateReleaseNotes">Novidades da versão</h3>
           <pre id="aboutUpdateNotesText"></pre>
