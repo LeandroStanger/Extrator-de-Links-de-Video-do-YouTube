@@ -65,13 +65,13 @@ sudo pacman -S nodejs npm
 npm ci
 makepkg -f
 architecture=$(uname -m)
-mv extrator-de-videos-1.3.0-1-any.pkg.tar.zst "extrator-de-links-de-video-do-youtube-1.3.0-1-${architecture}.pacman"
+mv extrator-de-videos-1.3.1-1-any.pkg.tar.zst "extrator-de-links-de-video-do-youtube-1.3.1-1-${architecture}.pacman"
 ```
 
 O pacote pode ser instalado com `pacman`:
 
 ```sh
-sudo pacman -U "./extrator-de-links-de-video-do-youtube-1.3.0-1-$(uname -m).pacman"
+sudo pacman -U "./extrator-de-links-de-video-do-youtube-1.3.1-1-$(uname -m).pacman"
 ```
 
 O arquivo `.pacman` é um pacote Arch padrão gerado pelo `makepkg` (com extensão
@@ -116,7 +116,7 @@ Flatpak requer `flatpak-builder` e o runtime/SDK Freedesktop 26.08.
 Para macOS, execute `npm run dist:mac -- x64` em um host Mac Intel e
 `npm run dist:mac -- arm64` em Apple Silicon. O build gera DMG e ZIP com
 `macOS` e a arquitetura no nome, por exemplo
-`...-1.3.0-macOS-arm64.dmg` e `...-1.3.0-macOS-arm64.zip`. Este host Linux
+`...-1.3.1-macOS-arm64.dmg` e `...-1.3.1-macOS-arm64.zip`. Este host Linux
 não produz esses arquivos. Durante a instalação no Windows, o instalador obtém o
 Microsoft Visual C++ Redistributable x64 diretamente da Microsoft, verifica a
 assinatura digital e instala a versão necessária ao PHP; é preciso ter conexão
