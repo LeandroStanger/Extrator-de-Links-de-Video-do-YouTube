@@ -3,13 +3,18 @@ const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
-const { checkForUpdates, isTrustedReleaseDownload } = require('./update-check.cjs');
+const {
+  checkForUpdates,
+  compareVersions,
+  isTrustedReleaseDownload,
+} = require('./update-check.cjs');
 const {
   detectInstalledPackageType,
   downloadAppImageUpdate,
-  downloadPacmanUpdate,
+  downloadPackageUpdate,
   installAppImageUpdate,
-  installPacmanUpdate: installPacmanPackageUpdate,
+  installLinuxPackageUpdate,
+  startWindowsUpdate,
   cleanupDownloadedUpdate,
 } = require('./native-package-installer.cjs');
 
@@ -31,6 +36,7 @@ let phpServer;
 let appUrl;
 let menuLanguage = 'pt';
 let downloadedUpdate;
+let updateCheckAbortController;
 
 function setApplicationMenu(language) {
   menuLanguage = language;
@@ -140,6 +146,22 @@ ipcMain.handle('app:set-menu-language', (_event, language) => {
 });
 
 ipcMain.handle('app:get-version', () => app.getVersion());
+ipcMain.handle('app:get-update-startup-state', () => {
+  const installedVersionArgument = process.argv.find(argument =>
+    argument.startsWith('--update-installed=')
+  );
+  if (installedVersionArgument) {
+    const expectedVersion = installedVersionArgument.slice('--update-installed='.length);
+    return /^\d+\.\d+\.\d+$/.test(expectedVersion)
+      && compareVersions(app.getVersion(), expectedVersion) === 0
+      ? { status: 'installed' }
+      : { status: 'failed' };
+  }
+  return process.argv.includes('--update-install-failed')
+    ? { status: 'failed' }
+    : { status: 'normal' };
+});
+
 function getInstalledPackageType() {
   return detectInstalledPackageType({
     executablePaths: [process.execPath, app.getAppPath()],
@@ -155,15 +177,38 @@ function getUpdateContext() {
   };
 }
 
-ipcMain.handle('app:check-for-updates', () => checkForUpdates(getUpdateContext()));
+ipcMain.handle('app:check-for-updates', async () => {
+  if (updateCheckAbortController) {
+    throw new Error('Uma verificação de atualização já está em andamento.');
+  }
+  const controller = new AbortController();
+  updateCheckAbortController = controller;
+  try {
+    const update = await checkForUpdates({
+      ...getUpdateContext(),
+      signal: controller.signal,
+    });
+    return { ...update, canInstallDirectly: app.isPackaged };
+  } finally {
+    if (updateCheckAbortController === controller) {
+      updateCheckAbortController = undefined;
+    }
+  }
+});
+ipcMain.handle('app:cancel-update-check', () => {
+  if (!updateCheckAbortController) return false;
+  updateCheckAbortController.abort();
+  return true;
+});
 ipcMain.handle('app:open-update-download', async (_event, downloadUrl) => {
   if (!isTrustedReleaseDownload(downloadUrl)) {
     throw new TypeError('O instalador não pertence às publicações oficiais do GitHub.');
   }
   await shell.openExternal(downloadUrl);
 });
-ipcMain.handle('app:download-update', async (event, packageType) => {
-  if (!['pacman', 'appimage'].includes(packageType)) {
+ipcMain.handle('app:download-update', async (_event, packageType) => {
+  const supportedTypes = ['pacman', 'appimage', 'deb', 'rpm', 'flatpak', 'nsis'];
+  if (!supportedTypes.includes(packageType)) {
     throw new TypeError('O formato da atualização não é compatível.');
   }
   if (downloadedUpdate) {
@@ -172,8 +217,16 @@ ipcMain.handle('app:download-update', async (event, packageType) => {
   }
 
   const updateContext = getUpdateContext();
-  if (updateContext.platform !== 'linux' || updateContext.installedPackageType !== packageType) {
-    throw new Error(`O download direto está disponível somente para instalações ${packageType}.`);
+  if (!app.isPackaged) {
+    throw new Error('A instalação de atualizações só está disponível no aplicativo instalado.');
+  }
+  const isWindowsInstaller = packageType === 'nsis';
+  if (
+    (isWindowsInstaller && updateContext.platform !== 'win32')
+    || (!isWindowsInstaller
+      && (updateContext.platform !== 'linux' || updateContext.installedPackageType !== packageType))
+  ) {
+    throw new Error(`O download direto não está disponível para instalações ${packageType} neste sistema.`);
   }
 
   const update = await checkForUpdates(updateContext);
@@ -185,29 +238,43 @@ ipcMain.handle('app:download-update', async (event, packageType) => {
     throw new Error(`Não há um pacote ${packageType} compatível para a versão ${update.latestVersion}.`);
   }
 
-  const downloadUpdate = packageType === 'pacman' ? downloadPacmanUpdate : downloadAppImageUpdate;
-  downloadedUpdate = await downloadUpdate(asset, update.latestVersion, {
+  downloadedUpdate = await downloadPackageUpdate(asset, update.latestVersion, packageType, {
     architecture: process.arch,
     tempDirectory: app.getPath('temp'),
-    onProgress: progress => {
-      if (!event.sender.isDestroyed()) {
-        event.sender.send('app:update-download-progress', progress);
-      }
-    },
   });
   return { version: update.latestVersion };
 });
-ipcMain.handle('app:install-pacman-update', async () => {
-  return installDetectedLinuxUpdate('pacman', installPacmanPackageUpdate);
-});
-ipcMain.handle('app:install-appimage-update', async () => {
-  return installDetectedLinuxUpdate('appimage', installAppImageUpdate);
-});
-ipcMain.handle('app:restart', () => {
-  app.relaunch();
-  app.quit();
-});
+ipcMain.handle('app:install-update', async () => {
+  if (!downloadedUpdate) {
+    throw new Error('Baixe a atualização antes de iniciar a instalação.');
+  }
+  if (downloadedUpdate.type === 'nsis') {
+    if (process.platform !== 'win32') {
+      throw new Error('O instalador Windows não pode ser executado neste sistema.');
+    }
+    const version = downloadedUpdate.version;
+    await startWindowsUpdate(downloadedUpdate, {
+      applicationPath: process.execPath,
+      helperScriptPath: path.join(__dirname, 'windows-update-helper.ps1'),
+    });
+    downloadedUpdate = undefined;
+    app.quit();
+    return { version, restarting: true };
+  }
 
+  const linuxInstallers = {
+    pacman: (downloaded, options) => installLinuxPackageUpdate(downloaded, 'pacman', options),
+    appimage: installAppImageUpdate,
+    deb: (downloaded, options) => installLinuxPackageUpdate(downloaded, 'deb', options),
+    rpm: (downloaded, options) => installLinuxPackageUpdate(downloaded, 'rpm', options),
+    flatpak: (downloaded, options) => installLinuxPackageUpdate(downloaded, 'flatpak', options),
+  };
+  const installUpdate = linuxInstallers[downloadedUpdate.type];
+  if (!installUpdate) {
+    throw new TypeError('O formato da atualização não possui um instalador compatível.');
+  }
+  return installDetectedLinuxUpdate(downloadedUpdate.type, installUpdate);
+});
 async function installDetectedLinuxUpdate(packageType, installUpdate) {
   const updateContext = getUpdateContext();
   if (updateContext.platform !== 'linux' || updateContext.installedPackageType !== packageType) {
@@ -219,6 +286,7 @@ async function installDetectedLinuxUpdate(packageType, installUpdate) {
   await installUpdate(downloadedUpdate, {
     architecture: process.arch,
     appImagePath: process.env.APPIMAGE,
+    env: process.env,
   });
   const completedUpdate = downloadedUpdate;
   downloadedUpdate = undefined;
@@ -229,6 +297,17 @@ async function installDetectedLinuxUpdate(packageType, installUpdate) {
   }
   return { version: completedUpdate.version };
 }
+
+ipcMain.handle('app:restart', () => {
+  app.relaunch({
+    args: process.argv.slice(1).filter(argument =>
+      argument !== '--updated'
+      && !argument.startsWith('--update-installed=')
+      && argument !== '--update-install-failed'
+    ),
+  });
+  app.quit();
+});
 
 function findAvailablePort() {
   return new Promise((resolve, reject) => {

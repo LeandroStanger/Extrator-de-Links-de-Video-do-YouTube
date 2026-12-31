@@ -40,10 +40,22 @@ O logo e as capturas de tela são mantidos em WebP; os builds geram um ícone PN
 de 512 × 512 para os instaladores e o menu do sistema.
 O menu Ferramentas permite apagar cookies e cache manualmente, com confirmação;
 idioma, canais salvos e demais configurações são preservados.
-Na janela Sobre, a verificação manual consulta a release estável mais recente
-no GitHub, ignora pré-lançamentos e oferece somente instaladores compatíveis
-com o sistema e a arquitetura; a instalação é concluída pelo instalador do
-sistema.
+Na janela Sobre, inicialmente aparece somente o botão para verificar
+atualizações; nenhuma consulta é iniciada até o usuário clicar. Durante a
+verificação, o botão permite cancelar. Se houver uma atualização compatível,
+o aplicativo inicia o download automaticamente; ao concluir, oferece
+“Instalar atualização”. A interface não exibe barra de progresso. Só após a
+instalação bem-sucedida, aparece “Reiniciar aplicativo”; clicar nele reinicia o
+app para aplicar a atualização. No Windows, o instalador é seguido pela janela
+Sobre com esse botão, sem iniciar a versão final diretamente.
+No Linux, instalações AppImage, Pacman,
+DEB, RPM e Flatpak baixam o pacote compatível e instalam pelo próprio aplicativo;
+o gerenciador do sistema pode solicitar autorização. O Flatpak usa
+`flatpak-spawn` para executar o instalador do host e precisa acessar `/tmp` e o
+serviço Flatpak do usuário. No Windows, o aplicativo baixa o instalador NSIS e
+fecha o app para instalar; após a instalação, abre Sobre para oferecer o reinício.
+No macOS, o DMG continua sendo aberto pelo instalador nativo para instalação
+manual.
 Os arquivos de licença por idioma ficam na raiz: `LICENSE.en.txt`,
 `LICENSE.pt-br.txt` e `LICENSE.es.txt`. As versões em português e espanhol
 são traduções não oficiais; o texto inglês é o texto legal aplicável.
@@ -65,13 +77,13 @@ sudo pacman -S nodejs npm
 npm ci
 makepkg -f
 architecture=$(uname -m)
-mv extrator-de-videos-1.4.0-1-any.pkg.tar.zst "extrator-de-links-de-video-do-youtube-1.4.0-1-${architecture}.pacman"
+mv extrator-de-videos-1.5.0-1-any.pkg.tar.zst "extrator-de-links-de-video-do-youtube-1.5.0-1-${architecture}.pacman"
 ```
 
 O pacote pode ser instalado com `pacman`:
 
 ```sh
-sudo pacman -U "./extrator-de-links-de-video-do-youtube-1.4.0-1-$(uname -m).pacman"
+sudo pacman -U "./extrator-de-links-de-video-do-youtube-1.5.0-1-$(uname -m).pacman"
 ```
 
 O arquivo `.pacman` é um pacote Arch padrão gerado pelo `makepkg` (com extensão
@@ -121,7 +133,7 @@ Flatpak requer `flatpak-builder` e o runtime/SDK Freedesktop 26.08.
 Para macOS, execute `npm run dist:mac -- x64` em um host Mac Intel e
 `npm run dist:mac -- arm64` em Apple Silicon. O build gera DMG e ZIP com
 `macOS` e a arquitetura no nome, por exemplo
-`...-1.4.0-macOS-arm64.dmg` e `...-1.4.0-macOS-arm64.zip`. Este host Linux
+`...-1.5.0-macOS-arm64.dmg` e `...-1.5.0-macOS-arm64.zip`. Este host Linux
 não produz esses arquivos. Durante a instalação no Windows, o instalador obtém o
 Microsoft Visual C++ Redistributable x64 diretamente da Microsoft, verifica a
 assinatura digital e instala a versão necessária ao PHP; é preciso ter conexão

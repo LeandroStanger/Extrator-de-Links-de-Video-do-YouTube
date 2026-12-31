@@ -26,6 +26,7 @@ test('seleciona somente instaladores compatíveis e URLs oficiais', () => {
       releaseAsset('extrator-1.0.1-x86_64.AppImage'),
       releaseAsset('extrator-1.0.1-arm64.AppImage'),
       releaseAsset('extrator-1.0.1-x64.exe'),
+      releaseAsset('extrator-1.0.1-macOS-arm64.dmg'),
       {
         name: 'extrator-1.0.1-x64.exe',
         browser_download_url: 'https://example.com/installer.exe',
@@ -41,6 +42,8 @@ test('seleciona somente instaladores compatíveis e URLs oficiais', () => {
     getCompatibleAssets(release, 'win32', 'x64').map(asset => asset.name),
     ['extrator-1.0.1-x64.exe']
   );
+  assert.equal(getCompatibleAssets(release, 'win32', 'x64')[0].type, 'nsis');
+  assert.equal(getCompatibleAssets(release, 'darwin', 'arm64')[0].type, 'dmg');
   assert.equal(
     isTrustedReleaseDownload('https://github.com/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases/download/v1/file.exe'),
     true
@@ -71,6 +74,59 @@ test('limita as atualizações Linux ao formato do gerenciador que instalou o ap
     getCompatibleAssets(release, 'linux', 'x64', 'pacman', '1.3.1'),
     []
   );
+});
+
+test('seleciona a versão e a arquitetura exatas para cada pacote desktop', () => {
+  const version = '1.3.2';
+  const suffixes = {
+    x64: {
+      appimage: '-x86_64.AppImage',
+      flatpak: '-x86_64.flatpak',
+      deb: '-amd64.deb',
+      rpm: '-x86_64.rpm',
+      pacman: '-x64.pacman',
+      nsis: '-x64.exe',
+    },
+    arm64: {
+      appimage: '-arm64.AppImage',
+      flatpak: '-aarch64.flatpak',
+      deb: '-arm64.deb',
+      rpm: '-aarch64.rpm',
+      pacman: '-aarch64.pacman',
+      nsis: '-arm64.exe',
+    },
+  };
+  const assets = Object.entries(suffixes).flatMap(([, packageTypes]) =>
+    Object.values(packageTypes).map(suffix =>
+      releaseAsset(`extrator-de-links-de-video-do-youtube-${version}${suffix}`)
+    )
+  );
+  const release = { assets };
+
+  for (const [architecture, packageTypes] of Object.entries(suffixes)) {
+    for (const [packageType, suffix] of Object.entries(packageTypes)) {
+      const platform = packageType === 'nsis' ? 'win32' : 'linux';
+      const expectedName = `extrator-de-links-de-video-do-youtube-${version}${suffix}`;
+      const compatible = getCompatibleAssets(
+        release,
+        platform,
+        architecture,
+        packageType === 'nsis' ? null : packageType,
+        version
+      );
+      assert.deepEqual(compatible.map(asset => asset.name), [expectedName]);
+      assert.deepEqual(
+        getCompatibleAssets(
+          release,
+          platform,
+          architecture,
+          packageType === 'nsis' ? null : packageType,
+          '1.3.1'
+        ),
+        []
+      );
+    }
+  }
 });
 
 test('identifica a release estável mais recente e ignora rascunhos e pré-lançamentos', async () => {
@@ -131,4 +187,24 @@ test('não informa que há atualização quando a versão instalada está à fre
 
   assert.equal(result.hasUpdate, false);
   assert.equal(result.currentIsNewer, true);
+});
+
+test('cancela a consulta de atualizações quando o sinal recebido é abortado', async () => {
+  const controller = new AbortController();
+  let requestSignal;
+  const check = checkForUpdates({
+    currentVersion: '1.0.0',
+    platform: 'linux',
+    architecture: 'x64',
+    signal: controller.signal,
+    fetchImpl: (_url, options) => new Promise((_resolve, reject) => {
+      requestSignal = options.signal;
+      requestSignal.addEventListener('abort', () => reject(requestSignal.reason), { once: true });
+    }),
+  });
+
+  controller.abort();
+
+  await assert.rejects(check, error => error.name === 'AbortError');
+  assert.equal(requestSignal.aborted, true);
 });

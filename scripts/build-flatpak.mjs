@@ -57,6 +57,8 @@ const manifest = {
   'finish-args': [
     '--share=network',
     '--share=ipc',
+    '--filesystem=/tmp',
+    '--talk-name=org.freedesktop.Flatpak',
     '--socket=x11',
     '--socket=wayland',
     '--socket=fallback-x11',
