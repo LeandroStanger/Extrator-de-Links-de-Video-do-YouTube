@@ -9,10 +9,16 @@ const test = require('node:test');
 const {
   detectInstalledPackageType,
   getPacmanInstallCommand,
+  getFlatpakInstallScope,
+  getLinuxInstallCommand,
+  getExpectedReleaseAssetName,
   downloadPacmanUpdate,
   downloadAppImageUpdate,
+  downloadPackageUpdate,
   installPacmanUpdate,
+  installLinuxPackageUpdate,
   installAppImageUpdate,
+  startWindowsUpdate,
   cleanupDownloadedUpdate,
 } = require('./native-package-installer.cjs');
 
@@ -60,6 +66,111 @@ test('Pacman install command uses a system auth prompt and keeps the package pat
   });
   assert.throws(() => getPacmanInstallCommand('/tmp/update.deb'), TypeError);
   assert.throws(() => getPacmanInstallCommand('relative/update.pacman'), TypeError);
+});
+
+test('chooses exact release filenames and package-manager commands for desktop targets', () => {
+  assert.equal(
+    getExpectedReleaseAssetName('deb', '1.3.2', 'arm64'),
+    'extrator-de-links-de-video-do-youtube-1.3.2-arm64.deb'
+  );
+  assert.equal(
+    getExpectedReleaseAssetName('rpm', '1.3.2', 'x64'),
+    'extrator-de-links-de-video-do-youtube-1.3.2-x86_64.rpm'
+  );
+  assert.equal(
+    getExpectedReleaseAssetName('nsis', '1.3.2', 'arm64'),
+    'extrator-de-links-de-video-do-youtube-1.3.2-arm64.exe'
+  );
+  assert.throws(() => getExpectedReleaseAssetName('deb', '1.3.2', 'x86'), TypeError);
+
+  const packagePath = '/tmp/Extrator de Vídeos 1.3.2.deb';
+  assert.deepEqual(getLinuxInstallCommand('deb', packagePath), {
+    command: 'pkexec',
+    args: ['apt-get', 'install', '-y', '--', packagePath],
+  });
+  assert.deepEqual(getLinuxInstallCommand('rpm', '/tmp/update.rpm', {
+    run: command => ({ status: command === 'dnf' ? 0 : 1 }),
+  }), {
+    command: 'pkexec',
+    args: ['dnf', 'install', '-y', '--', '/tmp/update.rpm'],
+  });
+  assert.deepEqual(getLinuxInstallCommand('rpm', '/tmp/update.rpm', {
+    run: command => ({ status: command === 'zypper' ? 0 : 1 }),
+  }), {
+    command: 'pkexec',
+    args: ['zypper', '--non-interactive', 'install', '/tmp/update.rpm'],
+  });
+  assert.deepEqual(getLinuxInstallCommand('rpm', '/tmp/update.rpm', {
+    run: command => ({ status: command === 'yum' ? 0 : 1 }),
+  }), {
+    command: 'pkexec',
+    args: ['yum', 'install', '-y', '/tmp/update.rpm'],
+  });
+  assert.throws(() => getLinuxInstallCommand('deb', 'relative/update.deb'), TypeError);
+});
+
+test('Flatpak update preserves the existing user or system installation scope', () => {
+  const userHome = '/home/test-user';
+  assert.equal(getFlatpakInstallScope('io.example.App', {
+    homeDirectory: userHome,
+    run: () => ({
+      status: 0,
+      stdout: `${userHome}/.local/share/flatpak/app/io.example.App/x86_64/stable/active`,
+    }),
+  }), 'user');
+  assert.equal(getFlatpakInstallScope('io.example.App', {
+    homeDirectory: userHome,
+    run: () => ({
+      status: 0,
+      stdout: '/var/lib/flatpak/app/io.example.App/x86_64/stable/active',
+    }),
+  }), 'system');
+  assert.deepEqual(getLinuxInstallCommand('flatpak', '/tmp/update.flatpak', {
+    env: { FLATPAK_ID: 'io.example.App' },
+    homeDirectory: userHome,
+    run: (command, args) => {
+      assert.equal(command, 'flatpak-spawn');
+      assert.deepEqual(args.slice(0, 2), ['--host', 'flatpak']);
+      return {
+        status: 0,
+        stdout: `${userHome}/.local/share/flatpak/app/io.example.App/x86_64/stable/active`,
+      };
+    },
+  }), {
+    command: 'flatpak-spawn',
+    args: [
+      '--host',
+      'flatpak',
+      'install',
+      '--user',
+      '--or-update',
+      '--noninteractive',
+      '--bundle',
+      '/tmp/update.flatpak',
+    ],
+  });
+  assert.deepEqual(getLinuxInstallCommand('flatpak', '/tmp/update.flatpak', {
+    env: { FLATPAK_ID: 'io.example.App' },
+    homeDirectory: userHome,
+    run: () => ({
+      status: 0,
+      stdout: '/var/lib/flatpak/app/io.example.App/x86_64/stable/active',
+    }),
+  }), {
+    command: 'flatpak-spawn',
+    args: [
+      '--host',
+      'pkexec',
+      'flatpak',
+      'install',
+      '--system',
+      '--or-update',
+      '--noninteractive',
+      '--bundle',
+      '/tmp/update.flatpak',
+    ],
+  });
+  assert.throws(() => getFlatpakInstallScope('../invalid'), TypeError);
 });
 
 test('downloads the release package, installs it through pkexec, and removes the temporary file', async () => {
@@ -112,6 +223,54 @@ test('downloads the release package, installs it through pkexec, and removes the
     assert.equal(args[1], '-U');
     assert.equal(args[2], '--noconfirm');
     assert.equal(path.extname(args[3]), '.pacman');
+  } finally {
+    if (downloaded) await cleanupDownloadedUpdate(downloaded);
+    assert.deepEqual(await fs.readdir(tempDirectory), []);
+    await fs.rm(tempDirectory, { recursive: true, force: true });
+  }
+});
+
+test('downloads and installs the matching DEB using the system authorization prompt', async () => {
+  const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'extrator-deb-test-'));
+  const packageBytes = Buffer.from('mock deb package');
+  const asset = {
+    name: 'extrator-de-links-de-video-do-youtube-1.3.2-amd64.deb',
+    downloadUrl: 'https://github.com/LeandroStanger/Extrator-de-Links-de-Video-do-YouTube/releases/download/v1.3.2/extrator-de-links-de-video-do-youtube-1.3.2-amd64.deb',
+    format: 'DEB/APT',
+    type: 'deb',
+  };
+  let downloaded;
+  let command;
+  let args;
+
+  try {
+    downloaded = await downloadPackageUpdate(asset, '1.3.2', 'deb', {
+      architecture: 'x64',
+      tempDirectory,
+      fetchImpl: async () => {
+        const response = new Response(packageBytes);
+        Object.defineProperty(response, 'url', {
+          value: 'https://objects.githubusercontent.com/release-assets/deb',
+        });
+        return response;
+      },
+    });
+    await installLinuxPackageUpdate(downloaded, 'deb', {
+      architecture: 'x64',
+      spawnProcess: (receivedCommand, receivedArgs) => {
+        command = receivedCommand;
+        args = receivedArgs;
+        assert.deepEqual(fsSync.readFileSync(args.at(-1)), packageBytes);
+        const child = new EventEmitter();
+        child.stderr = new PassThrough();
+        queueMicrotask(() => child.emit('close', 0, null));
+        return child;
+      },
+    });
+
+    assert.equal(command, 'pkexec');
+    assert.deepEqual(args.slice(0, 4), ['apt-get', 'install', '-y', '--']);
+    assert.equal(path.extname(args.at(-1)), '.deb');
   } finally {
     if (downloaded) await cleanupDownloadedUpdate(downloaded);
     assert.deepEqual(await fs.readdir(tempDirectory), []);
@@ -206,6 +365,7 @@ test('does not replace the installed AppImage with an asset for another architec
         Object.defineProperty(response, 'url', {
           value: 'https://objects.githubusercontent.com/release-assets/appimage',
         });
+
         return response;
       },
     });
@@ -219,5 +379,56 @@ test('does not replace the installed AppImage with an asset for another architec
     if (downloaded) await cleanupDownloadedUpdate(downloaded);
     assert.deepEqual((await fs.readdir(tempDirectory)).sort(), ['extrator.AppImage']);
     await fs.rm(tempDirectory, { recursive: true, force: true });
+  }
+});
+
+test('launches the Windows installer helper with the validated app and version state', async () => {
+  const tempDirectory = path.join(os.tmpdir(), 'extrator-update-test-windows');
+  const helperDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'extrator-helper-test-'));
+  const helperScriptPath = path.join(helperDirectory, 'windows-update-helper.ps1');
+  await fs.writeFile(helperScriptPath, '');
+  const assetName = getExpectedReleaseAssetName('nsis', '1.3.2', 'x64');
+  const downloaded = {
+    type: 'nsis',
+    version: '1.3.2',
+    architecture: 'x64',
+    temporaryDirectory: tempDirectory,
+    assetPath: path.join(tempDirectory, assetName),
+    asset: { name: assetName },
+  };
+  let command;
+  let args;
+  let options;
+  let detachedChild;
+  let detached = false;
+
+  try {
+    await startWindowsUpdate(downloaded, {
+      architecture: 'x64',
+      applicationPath: '/opt/extrator-de-videos',
+      helperScriptPath,
+      platform: 'win32',
+      spawnProcess: (receivedCommand, receivedArgs, receivedOptions) => {
+        command = receivedCommand;
+        args = receivedArgs;
+        options = receivedOptions;
+        detachedChild = new EventEmitter();
+        detachedChild.unref = () => {
+          detached = true;
+        };
+        queueMicrotask(() => detachedChild.emit('spawn'));
+        return detachedChild;
+      },
+    });
+
+    assert.equal(command, 'powershell.exe');
+    assert.equal(args[args.indexOf('-InstallerPath') + 1], downloaded.assetPath);
+    assert.equal(args[args.indexOf('-ApplicationPath') + 1], '/opt/extrator-de-videos');
+    assert.equal(args[args.indexOf('-ExpectedVersion') + 1], '1.3.2');
+    assert.equal(options.detached, true);
+    assert.equal(options.windowsHide, true);
+    assert.equal(detached, true);
+  } finally {
+    await fs.rm(helperDirectory, { recursive: true, force: true });
   }
 });

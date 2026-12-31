@@ -73,10 +73,8 @@ function initializeApp() {
   const appVersionElement = document.getElementById('appVersion');
   const aboutUpdateSection = document.getElementById('aboutUpdateSection');
   const aboutUpdateCheckButton = document.getElementById('aboutUpdateCheckButton');
+  const aboutUpdateCheckButtonLabel = aboutUpdateCheckButton?.querySelector('[data-i18n]');
   const aboutUpdateStatus = document.getElementById('aboutUpdateStatus');
-  const aboutUpdateProgress = document.getElementById('aboutUpdateProgress');
-  const aboutUpdateProgressBar = document.getElementById('aboutUpdateProgressBar');
-  const aboutUpdateProgressLabel = document.getElementById('aboutUpdateProgressLabel');
   const aboutUpdateDownloads = document.getElementById('aboutUpdateDownloads');
   const aboutUpdateRestartButton = document.getElementById('aboutUpdateRestartButton');
   const aboutUpdateNotes = document.getElementById('aboutUpdateNotes');
@@ -89,6 +87,8 @@ function initializeApp() {
   let currentLanguage = 'pt';
   let lastPlaylistData = null;
   let installedAppVersion = null;
+  let updateCheckInProgress = false;
+  let updateCheckCancelRequested = false;
 
   function t(key, values = {}) {
     let message = window.APP_TRANSLATIONS[currentLanguage][key] ||
@@ -117,6 +117,11 @@ function initializeApp() {
     document.querySelectorAll('[aria-label][data-i18n-aria-label]').forEach(element => {
       element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
     });
+    if (updateCheckInProgress) {
+      aboutUpdateCheckButtonLabel.textContent = t(
+        updateCheckCancelRequested ? 'updateCancelling' : 'updateCancelCheck'
+      );
+    }
     document.title = t('documentTitle');
     languageSelect.value = currentLanguage;
     const licenseFiles = {
@@ -132,7 +137,13 @@ function initializeApp() {
 
   function initializeUpdateChecker() {
     const bridge = window.electronBridge;
-    if (!bridge?.checkForUpdates || !aboutUpdateSection || !aboutUpdateCheckButton) return;
+    if (
+      !bridge?.checkForUpdates
+      || !bridge.cancelUpdateCheck
+      || !aboutUpdateSection
+      || !aboutUpdateCheckButton
+      || !aboutUpdateCheckButtonLabel
+    ) return;
 
     aboutUpdateSection.hidden = false;
     bridge.getAppVersion().then(version => {
@@ -142,14 +153,68 @@ function initializeApp() {
       console.error('Não foi possível consultar a versão do aplicativo:', error);
     });
 
-    aboutUpdateCheckButton.addEventListener('click', async () => {
-      aboutUpdateCheckButton.disabled = true;
+    const isDirectInstallAsset = (asset, update) => {
+      const linuxInstallTypes = ['pacman', 'appimage', 'deb', 'rpm', 'flatpak'];
+      const isLinuxPackage = linuxInstallTypes.includes(asset.type)
+        && update.installedPackageType === asset.type;
+      const isWindowsPackage = asset.type === 'nsis'
+        && update.installedPackageType === null;
+      return update.canInstallDirectly
+        && bridge.downloadUpdate
+        && bridge.installUpdate
+        && (isLinuxPackage || isWindowsPackage);
+    };
+
+    const downloadUpdate = async packageType => {
+      aboutUpdateStatus.textContent = t('updateDownloading');
+      await bridge.downloadUpdate(packageType);
+    };
+
+    const createInstallButton = packageType => {
+      const installButton = document.createElement('button');
+      installButton.className = 'about-update-button';
+      installButton.type = 'button';
+      installButton.textContent = t('updateInstall');
+      installButton.addEventListener('click', async () => {
+        installButton.disabled = true;
+        aboutUpdateCheckButton.disabled = true;
+        aboutUpdateDownloads.hidden = true;
+        const installMessage = packageType === 'nsis'
+          ? t('updateWindowsInstalling')
+          : t('updateInstalling');
+        aboutUpdateStatus.textContent = installMessage;
+        try {
+          const result = await bridge.installUpdate();
+          if (result.restarting) return;
+          aboutUpdateStatus.textContent = t('updateInstallComplete', {
+            version: result.version,
+          });
+          aboutUpdateCheckButton.hidden = true;
+          aboutUpdateRestartButton.hidden = false;
+        } catch (error) {
+          console.error('Não foi possível instalar a atualização:', error);
+          aboutUpdateStatus.textContent = t('updateInstallFailed', {
+            message: error.message,
+          });
+          aboutUpdateDownloads.hidden = false;
+          installButton.disabled = false;
+        } finally {
+          aboutUpdateCheckButton.disabled = false;
+        }
+      });
+      return installButton;
+    };
+
+    const runUpdateCheck = async () => {
+      if (updateCheckInProgress) return;
+      updateCheckInProgress = true;
+      updateCheckCancelRequested = false;
+      aboutUpdateCheckButton.disabled = false;
+      aboutUpdateCheckButtonLabel.textContent = t('updateCancelCheck');
       aboutUpdateStatus.hidden = false;
       aboutUpdateStatus.textContent = t('updateChecking');
-      aboutUpdateProgress.hidden = true;
       aboutUpdateDownloads.replaceChildren();
       aboutUpdateDownloads.hidden = true;
-      aboutUpdateRestartButton.hidden = true;
       aboutUpdateNotes.hidden = true;
 
       try {
@@ -177,88 +242,39 @@ function initializeApp() {
           return;
         }
 
+        const directAsset = update.assets.find(asset => isDirectInstallAsset(asset, update));
+        if (directAsset) {
+          aboutUpdateCheckButton.hidden = true;
+          try {
+            await downloadUpdate(directAsset.type);
+          } catch (error) {
+            console.error('Não foi possível baixar a atualização:', error);
+            aboutUpdateCheckButton.hidden = false;
+            aboutUpdateStatus.textContent = t('updateDownloadFailed', {
+              message: error.message,
+            });
+            return;
+          }
+          aboutUpdateDownloads.replaceChildren(createInstallButton(directAsset.type));
+          aboutUpdateDownloads.hidden = false;
+          aboutUpdateStatus.textContent = t('updateDownloadReady');
+          return;
+        }
+
         for (const asset of update.assets) {
           const downloadButton = document.createElement('button');
           downloadButton.className = 'about-update-button';
           downloadButton.type = 'button';
-          const installWithPacman = asset.type === 'pacman'
-            && update.installedPackageType === 'pacman'
-            && bridge.downloadUpdate
-            && bridge.installPacmanUpdate;
-          const installWithAppImage = asset.type === 'appimage'
-            && update.installedPackageType === 'appimage'
-            && bridge.downloadUpdate
-            && bridge.installAppImageUpdate;
-          const directInstallType = installWithPacman
-            ? 'pacman'
-            : installWithAppImage
-              ? 'appimage'
-              : null;
           downloadButton.textContent = t('updateDownload', { format: asset.format });
           downloadButton.addEventListener('click', async () => {
             downloadButton.disabled = true;
             aboutUpdateCheckButton.disabled = true;
             try {
-              if (directInstallType && downloadButton.dataset.stage !== 'install') {
-                aboutUpdateStatus.textContent = t('updateDownloading');
-                aboutUpdateProgress.hidden = false;
-                aboutUpdateProgressBar.removeAttribute('value');
-                aboutUpdateProgressLabel.textContent = '';
-                const unsubscribe = bridge.onUpdateDownloadProgress?.(progress => {
-                  if (progress.percent === null) {
-                    aboutUpdateProgressBar.removeAttribute('value');
-                  } else {
-                    aboutUpdateProgressBar.value = progress.percent;
-                  }
-                  aboutUpdateProgressLabel.textContent = progress.percent === null
-                    ? ''
-                    : t('updateDownloadProgress', { percent: progress.percent });
-                });
-                try {
-                  await bridge.downloadUpdate(directInstallType);
-                } finally {
-                  unsubscribe?.();
-                }
-                downloadButton.dataset.stage = 'install';
-                downloadButton.textContent = t(directInstallType === 'pacman'
-                  ? 'updateInstallPacman'
-                  : 'updateInstallAppImage');
-                aboutUpdateStatus.textContent = t('updateDownloadReady');
-                aboutUpdateProgress.hidden = true;
-                return;
-              }
-              if (directInstallType) {
-                aboutUpdateProgress.hidden = true;
-                aboutUpdateStatus.textContent = t(directInstallType === 'pacman'
-                  ? 'updateInstallingPacman'
-                  : 'updateInstallingAppImage');
-                const result = await (installWithPacman
-                  ? bridge.installPacmanUpdate()
-                  : bridge.installAppImageUpdate());
-                aboutUpdateStatus.textContent = t('updateInstallComplete', {
-                  version: result.version,
-                });
-                aboutUpdateDownloads.hidden = true;
-                aboutUpdateRestartButton.hidden = false;
-                return;
-              }
               await bridge.openUpdateDownload(asset.downloadUrl);
               aboutUpdateStatus.textContent = t('updateDownloadOpened');
             } catch (error) {
-              console.error(
-                directInstallType && downloadButton.dataset.stage === 'install'
-                  ? 'Não foi possível instalar a atualização:'
-                  : directInstallType
-                    ? 'Não foi possível baixar a atualização:'
-                    : 'Não foi possível abrir o instalador da atualização:',
-                error
-              );
-              aboutUpdateProgress.hidden = true;
-              aboutUpdateStatus.textContent = directInstallType
-                ? downloadButton.dataset.stage === 'install'
-                  ? t('updateInstallFailed', { message: error.message })
-                  : t('updateDownloadFailed', { message: error.message })
-                : t('updateOpenDownloadFailed');
+              console.error('Não foi possível abrir o instalador da atualização:', error);
+              aboutUpdateStatus.textContent = t('updateOpenDownloadFailed');
             } finally {
               downloadButton.disabled = false;
               aboutUpdateCheckButton.disabled = false;
@@ -268,10 +284,45 @@ function initializeApp() {
         }
         aboutUpdateDownloads.hidden = false;
       } catch (error) {
-        console.error('Não foi possível verificar atualizações:', error);
-        aboutUpdateStatus.textContent = t('updateError');
+        if (error.name === 'AbortError') {
+          aboutUpdateStatus.textContent = t('updateCheckCancelled');
+        } else {
+          console.error('Não foi possível verificar atualizações:', error);
+          aboutUpdateStatus.textContent = t('updateError');
+        }
       } finally {
+        updateCheckInProgress = false;
+        updateCheckCancelRequested = false;
         aboutUpdateCheckButton.disabled = false;
+        aboutUpdateCheckButtonLabel.textContent = t('updateCheck');
+      }
+    };
+
+    aboutUpdateCheckButton.addEventListener('click', async () => {
+      if (!updateCheckInProgress) {
+        await runUpdateCheck();
+        return;
+      }
+      if (updateCheckCancelRequested) return;
+
+      updateCheckCancelRequested = true;
+      aboutUpdateCheckButton.disabled = true;
+      aboutUpdateCheckButtonLabel.textContent = t('updateCancelling');
+      aboutUpdateStatus.textContent = t('updateCancelling');
+      try {
+        const cancelled = await bridge.cancelUpdateCheck();
+        if (!cancelled) {
+          updateCheckCancelRequested = false;
+          aboutUpdateStatus.textContent = t('updateCancelUnavailable');
+          aboutUpdateCheckButton.disabled = false;
+          aboutUpdateCheckButtonLabel.textContent = t('updateCancelCheck');
+        }
+      } catch (error) {
+        console.error('Não foi possível cancelar a verificação de atualização:', error);
+        updateCheckCancelRequested = false;
+        aboutUpdateStatus.textContent = t('updateCancelFailed', { message: error.message });
+        aboutUpdateCheckButton.disabled = false;
+        aboutUpdateCheckButtonLabel.textContent = t('updateCancelCheck');
       }
     });
 
@@ -285,6 +336,34 @@ function initializeApp() {
         aboutUpdateRestartButton.disabled = false;
       }
     });
+
+    const initializeUpdateState = async () => {
+      let startupState;
+      try {
+        startupState = await bridge.getUpdateStartupState();
+      } catch (error) {
+        console.error('Não foi possível consultar o estado da atualização:', error);
+        return;
+      }
+
+      if (startupState.status === 'installed') {
+        const version = await bridge.getAppVersion();
+        installedAppVersion = version;
+        appVersionElement.textContent = t('appVersion', { version });
+        aboutUpdateStatus.hidden = false;
+        aboutUpdateStatus.textContent = t('updateInstallComplete', { version });
+        aboutUpdateCheckButton.hidden = true;
+        aboutUpdateDownloads.hidden = true;
+        aboutUpdateRestartButton.hidden = false;
+        aboutDialog.showModal();
+      } else if (startupState.status === 'failed') {
+        aboutUpdateStatus.hidden = false;
+        aboutUpdateStatus.textContent = t('updateInstallFailedGeneric');
+        aboutDialog.showModal();
+      }
+    };
+
+    void initializeUpdateState();
   }
 
   function setLanguage(language) {

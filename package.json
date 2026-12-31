@@ -1,6 +1,6 @@
 {
   "name": "extrator-de-videos",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Extrator de Links de Vídeo do YouTube",
   "homepage": "https://github.com/LeandroStanger/UniversidadeLivre",
@@ -76,6 +76,7 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
+      "runAfterFinish": false,
       "include": "scripts/windows-installer.nsh"
     },
     "mac": {

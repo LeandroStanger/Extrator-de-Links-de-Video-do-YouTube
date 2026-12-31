@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const fsPromises = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
 const { randomUUID } = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const { Transform, Readable } = require('node:stream');
@@ -61,7 +62,83 @@ function getPacmanInstallCommand(packagePath) {
   };
 }
 
-function runElevatedInstall(command, args, spawnProcess = spawn) {
+function getFlatpakInstallScope(packageId, {
+  run = runCommand,
+  homeDirectory = os.homedir(),
+} = {}) {
+  if (typeof packageId !== 'string' || !/^[A-Za-z0-9._-]+$/.test(packageId)) {
+    throw new TypeError('O identificador do Flatpak instalado não é válido.');
+  }
+  const result = run('flatpak', ['info', '--show-location', packageId]);
+  const location = result.status === 0 ? result.stdout.trim() : '';
+  if (!path.isAbsolute(location)) {
+    throw new Error('Não foi possível identificar o escopo da instalação Flatpak existente.');
+  }
+  const userInstallRoot = path.resolve(homeDirectory, '.local', 'share', 'flatpak');
+  const resolvedLocation = path.resolve(location);
+  return resolvedLocation === userInstallRoot
+    || resolvedLocation.startsWith(`${userInstallRoot}${path.sep}`)
+    ? 'user'
+    : 'system';
+}
+
+function getLinuxInstallCommand(type, packagePath, {
+  run = runCommand,
+  env = process.env,
+  homeDirectory = os.homedir(),
+} = {}) {
+  if (typeof packagePath !== 'string' || !path.isAbsolute(packagePath)) {
+    throw new TypeError('O pacote precisa ter um caminho absoluto.');
+  }
+
+  if (type === 'pacman') return getPacmanInstallCommand(packagePath);
+  if (type === 'deb' && path.extname(packagePath).toLowerCase() === '.deb') {
+    return {
+      command: 'pkexec',
+      args: ['apt-get', 'install', '-y', '--', packagePath],
+    };
+  }
+  if (type === 'rpm' && path.extname(packagePath).toLowerCase() === '.rpm') {
+    const packageManager = ['dnf', 'dnf5', 'zypper', 'yum'].find(candidate =>
+      run(candidate, ['--version']).status === 0
+    );
+    if (!packageManager) {
+      throw new Error('Não foi encontrado DNF, Zypper nem YUM para instalar o pacote RPM.');
+    }
+    return {
+      command: 'pkexec',
+      args: packageManager === 'dnf'
+        || packageManager === 'dnf5'
+        ? [packageManager, 'install', '-y', '--', packagePath]
+        : packageManager === 'zypper'
+          ? ['zypper', '--non-interactive', 'install', packagePath]
+          : ['yum', 'install', '-y', packagePath],
+    };
+  }
+  if (type === 'flatpak' && path.extname(packagePath).toLowerCase() === '.flatpak') {
+    const useHostFlatpak = Boolean(env.FLATPAK_ID);
+    const runFlatpakCommand = useHostFlatpak
+      ? (command, args) => run('flatpak-spawn', ['--host', command, ...args])
+      : run;
+    const scope = getFlatpakInstallScope(env.FLATPAK_ID, {
+      run: runFlatpakCommand,
+      homeDirectory,
+    });
+    const args = ['install', `--${scope}`, '--or-update', '--noninteractive', '--bundle', packagePath];
+    const command = scope === 'system'
+      ? ['pkexec', 'flatpak', ...args]
+      : ['flatpak', ...args];
+    return useHostFlatpak
+      ? { command: 'flatpak-spawn', args: ['--host', ...command] }
+      : scope === 'system'
+        ? { command: 'pkexec', args: ['flatpak', ...args] }
+        : { command: 'flatpak', args };
+  }
+
+  throw new TypeError('O formato ou o caminho do pacote Linux não é compatível.');
+}
+
+function runInstallCommand(command, args, spawnProcess = spawn) {
   return new Promise((resolve, reject) => {
     let stderr = '';
     const installer = spawnProcess(command, args, {
@@ -86,7 +163,7 @@ function runElevatedInstall(command, args, spawnProcess = spawn) {
         stderr.trim()
           || (signal
             ? `A instalação foi interrompida (${signal}).`
-            : `O Pacman encerrou com o código ${code ?? 'desconhecido'}.`)
+            : `O instalador encerrou com o código ${code ?? 'desconhecido'}.`)
       ));
     });
   });
@@ -99,8 +176,12 @@ function getExpectedReleaseAssetName(type, version, architecture) {
   const suffix = {
     pacman: { arm64: '-aarch64.pacman', x64: '-x64.pacman' },
     appimage: { arm64: '-arm64.AppImage', x64: '-x86_64.AppImage' },
+    flatpak: { arm64: '-aarch64.flatpak', x64: '-x86_64.flatpak' },
+    deb: { arm64: '-arm64.deb', x64: '-amd64.deb' },
+    rpm: { arm64: '-aarch64.rpm', x64: '-x86_64.rpm' },
+    nsis: { arm64: '-arm64.exe', x64: '-x64.exe' },
   }[type]?.[architecture];
-  if (!suffix || !['pacman', 'appimage'].includes(type)) {
+  if (!suffix) {
     throw new TypeError('O formato ou a arquitetura da atualização não é compatível.');
   }
   return `extrator-de-links-de-video-do-youtube-${version}${suffix}`;
@@ -210,7 +291,14 @@ async function downloadPackageUpdate(asset, version, type, {
   fetchImpl = globalThis.fetch,
   onProgress,
 } = {}) {
-  const formats = { pacman: 'Pacman', appimage: 'AppImage' };
+  const formats = {
+    pacman: 'Pacman',
+    appimage: 'AppImage',
+    flatpak: 'Flatpak',
+    deb: 'DEB/APT',
+    rpm: 'RPM/DNF',
+    nsis: 'Windows installer',
+  };
   const format = formats[type];
   if (!format) {
     throw new TypeError('O formato da atualização não é compatível.');
@@ -252,8 +340,29 @@ async function installPacmanUpdate(downloaded, {
     downloaded?.version,
     architecture
   );
-  const { command, args } = getPacmanInstallCommand(packagePath);
-  await runElevatedInstall(command, args, spawnProcess);
+  const { command, args } = getLinuxInstallCommand('pacman', packagePath);
+  await runInstallCommand(command, args, spawnProcess);
+}
+
+async function installLinuxPackageUpdate(downloaded, type, {
+  architecture = process.arch,
+  spawnProcess = spawn,
+  run = runCommand,
+  env = process.env,
+  homeDirectory = os.homedir(),
+} = {}) {
+  const packagePath = assertDownloadedPackage(
+    downloaded,
+    type,
+    downloaded?.version,
+    architecture
+  );
+  const { command, args } = getLinuxInstallCommand(type, packagePath, {
+    run,
+    env,
+    homeDirectory,
+  });
+  await runInstallCommand(command, args, spawnProcess);
 }
 
 async function verifyAppImageArchitecture(filePath, architecture) {
@@ -313,6 +422,61 @@ async function installAppImageUpdate(downloaded, {
   }
 }
 
+async function startWindowsUpdate(downloaded, {
+  architecture = process.arch,
+  applicationPath = process.execPath,
+  helperScriptPath,
+  platform = process.platform,
+  spawnProcess = spawn,
+} = {}) {
+  if (platform !== 'win32') {
+    throw new Error('A instalação direta do Windows só está disponível no Windows.');
+  }
+  const installerPath = assertDownloadedPackage(
+    downloaded,
+    'nsis',
+    downloaded?.version,
+    architecture
+  );
+  if (
+    !path.isAbsolute(applicationPath)
+    || !path.isAbsolute(helperScriptPath || '')
+  ) {
+    throw new TypeError('Os caminhos do atualizador do Windows precisam ser absolutos.');
+  }
+  if (!fs.existsSync(helperScriptPath)) {
+    throw new Error('O script auxiliar do instalador Windows não foi encontrado.');
+  }
+
+  const helper = spawnProcess('powershell.exe', [
+    '-NoProfile',
+    '-ExecutionPolicy',
+    'Bypass',
+    '-File',
+    helperScriptPath,
+    '-InstallerPath',
+    installerPath,
+    '-ApplicationPath',
+    applicationPath,
+    '-ParentProcessId',
+    String(process.pid),
+    '-ExpectedVersion',
+    downloaded.version,
+    '-TemporaryDirectory',
+    downloaded.temporaryDirectory,
+  ], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+  });
+
+  await new Promise((resolve, reject) => {
+    helper.once('error', reject);
+    helper.once('spawn', resolve);
+  });
+  helper.unref();
+}
+
 async function cleanupDownloadedUpdate(downloaded) {
   if (
     !downloaded
@@ -335,9 +499,15 @@ async function downloadAppImageUpdate(asset, version, options) {
 module.exports = {
   detectInstalledPackageType,
   getPacmanInstallCommand,
+  getFlatpakInstallScope,
+  getLinuxInstallCommand,
+  getExpectedReleaseAssetName,
   downloadPacmanUpdate,
   downloadAppImageUpdate,
+  downloadPackageUpdate,
   installPacmanUpdate,
+  installLinuxPackageUpdate,
   installAppImageUpdate,
+  startWindowsUpdate,
   cleanupDownloadedUpdate,
 };

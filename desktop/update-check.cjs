@@ -84,9 +84,9 @@ function getCompatibleAssets(
 
   let rules = [];
   if (platform === 'win32') {
-    rules = [{ suffix: `-${arch}.exe`, format: 'Windows installer' }];
+    rules = [{ suffix: `-${arch}.exe`, format: 'Windows installer', type: 'nsis' }];
   } else if (platform === 'darwin') {
-    rules = [{ suffix: `-macOS-${arch}.dmg`, format: 'macOS disk image' }];
+    rules = [{ suffix: `-macOS-${arch}.dmg`, format: 'macOS disk image', type: 'dmg' }];
   } else if (platform === 'linux') {
     const linuxArchitecture = arch === 'arm64' ? 'aarch64' : 'x86_64';
     rules = [
@@ -124,7 +124,7 @@ function getCompatibleAssets(
       name: asset.name,
       downloadUrl: asset.browser_download_url,
       format,
-      ...(type ? { type } : {}),
+      type,
     }] : [];
   });
 }
@@ -135,6 +135,7 @@ async function checkForUpdates({
   architecture,
   installedPackageType = null,
   fetchImpl = globalThis.fetch,
+  signal,
 }) {
   if (!parseVersion(currentVersion)) {
     throw new TypeError('A versão instalada do aplicativo não é válida.');
@@ -143,6 +144,9 @@ async function checkForUpdates({
     throw new TypeError('A verificação de atualização precisa de uma função fetch.');
   }
 
+  const requestSignal = signal
+    ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
+    : AbortSignal.timeout(15000);
   const response = await fetchImpl(RELEASES_API_URL, {
     cache: 'no-store',
     headers: {
@@ -150,7 +154,7 @@ async function checkForUpdates({
       'User-Agent': 'Extrator-de-Links-de-Video-do-YouTube',
       'X-GitHub-Api-Version': '2022-11-28',
     },
-    signal: AbortSignal.timeout(15000),
+    signal: requestSignal,
   });
   if (!response.ok) {
     throw new Error(`A consulta ao GitHub falhou (HTTP ${response.status}).`);
