@@ -345,6 +345,20 @@ body {
   text-align: center;
 }
 
+.about-update-progress {
+  display: grid;
+  width: min(100%, 28rem);
+  gap: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.about-update-progress progress {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
 .about-update-downloads {
   display: flex;
   flex-wrap: wrap;

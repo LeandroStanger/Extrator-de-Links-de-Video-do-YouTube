@@ -4,6 +4,14 @@ const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
 const { checkForUpdates, isTrustedReleaseDownload } = require('./update-check.cjs');
+const {
+  detectInstalledPackageType,
+  downloadAppImageUpdate,
+  downloadPacmanUpdate,
+  installAppImageUpdate,
+  installPacmanUpdate: installPacmanPackageUpdate,
+  cleanupDownloadedUpdate,
+} = require('./native-package-installer.cjs');
 
 const appDirectory = path.resolve(__dirname, '..');
 const publicDirectory = path.join(appDirectory, 'public');
@@ -22,6 +30,7 @@ const menuTranslations = Object.fromEntries(
 let phpServer;
 let appUrl;
 let menuLanguage = 'pt';
+let downloadedUpdate;
 
 function setApplicationMenu(language) {
   menuLanguage = language;
@@ -131,17 +140,95 @@ ipcMain.handle('app:set-menu-language', (_event, language) => {
 });
 
 ipcMain.handle('app:get-version', () => app.getVersion());
-ipcMain.handle('app:check-for-updates', () => checkForUpdates({
-  currentVersion: app.getVersion(),
-  platform: process.platform,
-  architecture: process.arch,
-}));
+function getInstalledPackageType() {
+  return detectInstalledPackageType({
+    executablePaths: [process.execPath, app.getAppPath()],
+  });
+}
+
+function getUpdateContext() {
+  return {
+    currentVersion: app.getVersion(),
+    platform: process.platform,
+    architecture: process.arch,
+    installedPackageType: getInstalledPackageType(),
+  };
+}
+
+ipcMain.handle('app:check-for-updates', () => checkForUpdates(getUpdateContext()));
 ipcMain.handle('app:open-update-download', async (_event, downloadUrl) => {
   if (!isTrustedReleaseDownload(downloadUrl)) {
     throw new TypeError('O instalador não pertence às publicações oficiais do GitHub.');
   }
   await shell.openExternal(downloadUrl);
 });
+ipcMain.handle('app:download-update', async (event, packageType) => {
+  if (!['pacman', 'appimage'].includes(packageType)) {
+    throw new TypeError('O formato da atualização não é compatível.');
+  }
+  if (downloadedUpdate) {
+    await cleanupDownloadedUpdate(downloadedUpdate);
+    downloadedUpdate = undefined;
+  }
+
+  const updateContext = getUpdateContext();
+  if (updateContext.platform !== 'linux' || updateContext.installedPackageType !== packageType) {
+    throw new Error(`O download direto está disponível somente para instalações ${packageType}.`);
+  }
+
+  const update = await checkForUpdates(updateContext);
+  if (!update.hasUpdate) {
+    throw new Error('Não há uma atualização mais recente para baixar.');
+  }
+  const asset = update.assets.find(candidate => candidate.type === packageType);
+  if (!asset || !isTrustedReleaseDownload(asset.downloadUrl)) {
+    throw new Error(`Não há um pacote ${packageType} compatível para a versão ${update.latestVersion}.`);
+  }
+
+  const downloadUpdate = packageType === 'pacman' ? downloadPacmanUpdate : downloadAppImageUpdate;
+  downloadedUpdate = await downloadUpdate(asset, update.latestVersion, {
+    architecture: process.arch,
+    tempDirectory: app.getPath('temp'),
+    onProgress: progress => {
+      if (!event.sender.isDestroyed()) {
+        event.sender.send('app:update-download-progress', progress);
+      }
+    },
+  });
+  return { version: update.latestVersion };
+});
+ipcMain.handle('app:install-pacman-update', async () => {
+  return installDetectedLinuxUpdate('pacman', installPacmanPackageUpdate);
+});
+ipcMain.handle('app:install-appimage-update', async () => {
+  return installDetectedLinuxUpdate('appimage', installAppImageUpdate);
+});
+ipcMain.handle('app:restart', () => {
+  app.relaunch();
+  app.quit();
+});
+
+async function installDetectedLinuxUpdate(packageType, installUpdate) {
+  const updateContext = getUpdateContext();
+  if (updateContext.platform !== 'linux' || updateContext.installedPackageType !== packageType) {
+    throw new Error(`A instalação direta está disponível somente para instalações ${packageType}.`);
+  }
+  if (!downloadedUpdate || downloadedUpdate.type !== packageType) {
+    throw new Error('Baixe a atualização antes de iniciar a instalação.');
+  }
+  await installUpdate(downloadedUpdate, {
+    architecture: process.arch,
+    appImagePath: process.env.APPIMAGE,
+  });
+  const completedUpdate = downloadedUpdate;
+  downloadedUpdate = undefined;
+  try {
+    await cleanupDownloadedUpdate(completedUpdate);
+  } catch (error) {
+    console.error('Não foi possível remover o pacote temporário da atualização:', error);
+  }
+  return { version: completedUpdate.version };
+}
 
 function findAvailablePort() {
   return new Promise((resolve, reject) => {
@@ -297,6 +384,14 @@ function stopPhpServer() {
     phpServer.kill('SIGTERM');
   }
 }
+
+app.on('before-quit', () => {
+  if (downloadedUpdate) {
+    void cleanupDownloadedUpdate(downloadedUpdate).catch(error => {
+      console.error('Não foi possível remover o pacote temporário da atualização:', error);
+    });
+  }
+});
 
 const hasSingleInstance = app.requestSingleInstanceLock();
 if (!hasSingleInstance) {

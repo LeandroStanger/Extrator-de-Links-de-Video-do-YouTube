@@ -1,5 +1,5 @@
 pkgname=extrator-de-videos
-pkgver=1.3.1
+pkgver=1.4.0
 pkgrel=1
 pkgdesc='Extrator de Links de Vídeo do YouTube'
 arch=('any')
